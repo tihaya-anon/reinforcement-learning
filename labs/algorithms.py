@@ -31,7 +31,7 @@ class Result:
     backup_index: list[int] = field(default_factory=list)
     outer_V_history: list[torch.Tensor] = field(default_factory=list)
     outer_index: list[int] = field(default_factory=list)
-    eval_steps: Optional[int] = None
+    pe_steps: Optional[int] = None
 
 
 def q_values(V: torch.Tensor, env: GridWorld) -> torch.Tensor:

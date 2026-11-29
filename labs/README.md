@@ -4,17 +4,17 @@ Tabular reinforcement-learning labs built on a shared stochastic gridworld envir
 
 The current notebook compares three dynamic-programming methods:
 
-- value iteration
-- policy iteration
-- truncated policy iteration
+- value iteration (VI)
+- policy iteration (PI)
+- truncated policy iteration (TPI)
 
-All three share one iterative policy-evaluation loop: value iteration uses one backup per policy update, policy iteration evaluates to convergence, and truncated policy iteration uses a finite number of backups.
+All three share one iterative PE loop: VI uses one PE backup per PU, PI evaluates to convergence, and TPI uses a finite number of PE backups. We use PU for the greedy step in both VI and PI, so PI always means policy iteration.
 
 The implementation uses **PyTorch**, **NumPy**, and **Plotly** only; it does not use Gym or any other reinforcement-learning library.
 
 The gridworld is stochastic by default (`slip_prob=0.1`); pass `slip_prob=0` to `GridWorld` for deterministic transitions.
 
-The notebook notation follows `../notes/bellman-equation.typ`; the value-iteration section follows the L4 lecture slides and splits each iteration into a policy update (PU) and a value update (VU). The Plotly palette matches `../notes/colors.typ`.
+The notebook notation follows `../notes/bellman-equation.typ`; the VI section follows the L4 lecture slides and splits each iteration into a policy update (PU) and a value update (VU). The Plotly palette matches `../notes/colors.typ`.
 
 ## Environment
 
@@ -45,13 +45,13 @@ uv run jupyter nbconvert --to notebook --execute --inplace dynamic_programming.i
 - `gridworld.py` — the shared gridworld environment and its dense transition tensors.
 - `algorithms.py` — shared `Result` type and Bellman helpers.
 - `plotting.py` — Plotly visualizations (value/policy heatmaps, convergence, runtime).
-- `dynamic_programming.ipynb` — value iteration, policy iteration, and truncated policy iteration.
+- `dynamic_programming.ipynb` — VI, PI, and TPI.
 
 The environment module is intentionally separate so future labs (for example Monte Carlo or Q-table methods) can reuse it.
 
 ## Notebook contents
 
 1. Gridworld MDP with obstacles, a terminal state, and slippery transitions.
-2. From-scratch implementations of value iteration (split into policy update and value update), policy iteration, and truncated policy iteration.
+2. From-scratch implementations of VI (split into PU and VU), PI, and TPI.
 3. Interactive Plotly comparison of value error, optimal actions, wall time, and work (Bellman backups / outer iterations).
 4. Discussion of the trade-offs and when each method is preferable.

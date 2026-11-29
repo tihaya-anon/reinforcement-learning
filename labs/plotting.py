@@ -207,11 +207,11 @@ def plot_convergence(
     )
 
     for res in results:
-        if res.eval_steps == 1:
+        if res.pe_steps == 1:
             color, dash = PALETTE["key"], "solid"
-        elif res.eval_steps is None:
+        elif res.pe_steps is None:
             color, dash = PALETTE["ink"], "solid"
-        elif res.eval_steps == 5:
+        elif res.pe_steps == 5:
             color, dash = "#d97706", "dash"
         else:
             color, dash = "#92400e", "dot"
@@ -292,7 +292,7 @@ def plot_work(
     pi_result: Result,
 ) -> go.Figure:
     """Runtime and backup-count trade-offs for truncated policy iteration."""
-    ms = [int(res.eval_steps) for res in truncated_results]
+    ms = [int(res.pe_steps) for res in truncated_results]
     times = [res.wall_time * 1000 for res in truncated_results]
     backups = [res.bellman_backups for res in truncated_results]
     outer = [res.outer_iterations for res in truncated_results]
@@ -310,7 +310,7 @@ def plot_work(
             x=ms,
             y=times,
             mode="lines+markers",
-            name="Truncated PI",
+            name="TPI",
             line=dict(color=PALETTE["key"], width=2.2),
             marker=dict(size=7),
         ),
@@ -367,13 +367,13 @@ def plot_work(
     )
 
     fig.update_xaxes(
-        title_text="Evaluation sweeps per outer iteration (m)",
+        title_text="PE backups per outer iteration (m)",
         gridcolor=PALETTE["rule"],
         row=1,
         col=1,
     )
     fig.update_xaxes(
-        title_text="Evaluation sweeps per outer iteration (m)",
+        title_text="PE backups per outer iteration (m)",
         gridcolor=PALETTE["rule"],
         row=1,
         col=2,
