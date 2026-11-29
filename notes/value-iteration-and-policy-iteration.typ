@@ -9,28 +9,28 @@
 == Value Iteration (VI)
 Recall BOE
 $
-  v = max_pi (r_pi + gamma P_pi v)
+  key(v) = max_pi (r_pi + gamma P_pi key(v))
 $
 The *contraction mapping theorem* suggests an iterative algorithm:
 $
-  v_(k+1) = f(v_k) = max_pi (r_pi + gamma P_pi v), quad k = 0,1,2 dots
+  key(v_(k+1)) = f(v_k) = max_pi (r_pi + gamma P_pi v), quad k = 0,1,2 dots
 $
-This itration can be decomposed to $2$ steps.
-- *Step 1: policy update (PU).* This step is to solve
+This iteration can be decomposed into two steps.
+- *Step 1: policy update (PU).* This step solves
 $ pi_(k+1) = arg max_pi (r_pi + gamma P_pi v_k) $
 where $v_k$ is given.
-- *Step 2: value update (VU).* This step is to compute the following equation
-$ v_(k+1) = r_pi_(k+1) + gamma P_pi_(k+1) v_k $
-The initialization is to give a guess $v_0$.
+- *Step 2: value update (VU).* This step computes
+$ key(v_(k+1)) = r_pi_(k+1) + gamma P_pi_(k+1) v_k $
+Initialize with a guess $v_0$.
 
 == VI - Elementwise Form
 
 === Step 1: policy update
 $
   pi_(k+1) = arg max_pi (r_pi + gamma P_pi v_k) \
-  arrow.l.r.double pi_(k+1)(s) = arg max_pi sum_a pi(a given s) underbrace([sum_r p(r given s, a)r + gamma sum_s' p(s' given s, a) v_k (s')], actionValue(s, a, policy: k)), quad s in cal(S)
+  arrow.l.r.double pi_(k+1)(s) = arg max_pi sum_a pi(a given s) warm(underbrace([sum_r p(r given s, a)r + gamma sum_s' p(s' given s, a) key(v_k (s'))], warm(actionValue(s, a, policy: k)))), quad s in cal(S)
 $
-The optimal solution of $pi$ above is
+The optimal policy is
 $
   pi_(k+1) (a given s) = cases(
     1 quad a = a_k^*(s),
@@ -41,28 +41,28 @@ where $a_k^*(s) = arg max_a q_k (a,s)$. $pi_(k+1)$ is called a *greedy policy*.
 
 === Step 2: value update
 $
-  v_(k+1) = r_pi_(k+1) + gamma P_pi_(k+1) v_k \
-  arrow.l.r.double v_(k+1)(s) = sum_a pi_(k+1) (a given s) underbrace([sum_r p(r given s, a)r + gamma sum_s' p(s' given s, a) v_k (s')], actionValue(s, a, policy: k)), quad s in cal(S)
+  key(v_(k+1)) = r_pi_(k+1) + gamma P_pi_(k+1) v_k \
+  arrow.l.r.double key(v_(k+1)(s)) = sum_a pi_(k+1) (a given s) warm(underbrace([sum_r p(r given s, a)r + gamma sum_s' p(s' given s, a) key(v_k (s'))], warm(actionValue(s, a, policy: k)))), quad s in cal(S)
 $
-Since $pi_(k+1)$ is greedy, the above equation is simply
+Because $pi_(k+1)$ is greedy, this simplifies to
 $
-  v_(k+1)(s) = max_a q_k (a,s)
+  key(v_(k+1)(s)) = max_a warm(q_k (a,s))
 $
 
 === Procedure Summary
 $
-  v_k (s) longArrow("PU") pi_(k+1) (a given s) longArrow("VU") v_(k+1) (s) longArrow("PU") dots
+  key(v_k (s)) longArrow("PU") pi_(k+1) (a given s) longArrow("VU") key(v_(k+1) (s)) longArrow("PU") dots
 $
 
 == Policy Iteration (PI)
 Recall Bellman Equation
 $
-  v_pi = r_pi + gamma P_pi v_pi
+  key(v_pi) = r_pi + gamma P_pi v_pi
 $
-Given a $pi$, we can get its state value $v_pi$ by solving the Bellman Equation. PI starts here.
-- *Step 1: policy evaluation (PE).* This step is to calculate the state value of $pi_k$
+Given a $pi$, we can get its state value $v_pi$ by solving the Bellman Equation. Policy iteration starts here.
+- *Step 1: policy evaluation (PE).* This step computes the state value of $pi_k$
 $
-  v_pi_k = r_pi_k + gamma P_pi_k v_pi_k
+  key(v_pi_k) = r_pi_k + gamma P_pi_k v_pi_k
 $
 where $pi_k$ is given.
 
@@ -74,17 +74,17 @@ $
 == PI - Elementwise Form
 === Step 1: policy evaluation
 $
-  v_(pi_k)^((j+1)) = r_pi_k + gamma P_pi_k v_(pi_k)^((j)), quad j = 0,1,2 dots \
-  arrow.l.r.double v_(pi_k)^((j+1)) (s) = sum_a pi_k (a given s) [ sum_r p(r given s, a)r + gamma sum_s' p(s' given s, a) v_(pi_k)^((j)) (s')], quad s in cal(S)
+  key(v_(pi_k)^((j+1))) = r_pi_k + gamma P_pi_k v_(pi_k)^((j)), quad j = 0,1,2 dots \
+  arrow.l.r.double key(v_(pi_k)^((j+1)) (s)) = sum_a pi_k (a given s) [ sum_r p(r given s, a)r + gamma sum_s' p(s' given s, a) v_(pi_k)^((j)) (s')], quad s in cal(S)
 $
 Stop when $j$ is sufficiently large or $norm(v_(pi_k)^((j+1)) - v_(pi_k)^((j)))$ is sufficiently small.
 
 === Step 2: policy improvement
 $
   pi_(k+1) = arg max_pi (r_pi + gamma P_pi v_pi_k) \
-  arrow.l.r.double pi_(k+1) (s) = arg max_pi sum_a pi(a given s) underbrace([sum_r p(r given s,a)r + gamma sum_s' p(s' given s,a)v_pi_k (s')], actionValue(s, a, policy: pi_k)), quad s in cal(S)
+  arrow.l.r.double pi_(k+1) (s) = arg max_pi sum_a pi(a given s) warm(underbrace([sum_r p(r given s,a)r + gamma sum_s' p(s' given s,a) key(v_pi_k (s'))], warm(actionValue(s, a, policy: pi_k)))), quad s in cal(S)
 $
-Then, the greedy policy is
+The resulting greedy policy is
 $
   pi_(k+1) (a given s) = cases(
     1 quad a = a_k^*(s),
@@ -95,18 +95,18 @@ where $a_k^*(s) = arg max_a actionValue(s, a, policy: pi_k)$.
 
 === Procedure Summary
 $
-  pi_k longArrow("PE") v_pi_k longArrow("PI") pi_(k+1) longArrow("PE") dots
+  pi_k longArrow("PE") key(v_pi_k) longArrow("PI") pi_(k+1) longArrow("PE") dots
 $
 
 == Truncated Policy Iteration (TPI)
 
 === Compare VI and PI
-The two algorithms are very similar:
+The two algorithms are closely related:
 $
   text("PI")&: pi_0 longArrow("PE") &v_pi_0 &longArrow("PI") &pi_1 &longArrow("PE") &v_pi_1 &longArrow("PI") &pi_2 &longArrow("PE") &v_pi_2 &longArrow("PI") dots\
   text("VI")&: &v_0 &longArrow("PU") &pi'_1 &longArrow("VU") &v_1 &longArrow("PU") &pi'_2 &longArrow("VU") &v_2 &longArrow("PU") dots
 $
-More carefully:
+More precisely:
 #table(
   columns: (auto, auto, auto, auto),
   table.header([], [*PI*], [*VI*], [*Comments*]),
@@ -129,7 +129,7 @@ More carefully:
   // Row 6
   $dots.v$, $dots.v$, $dots.v$, $dots.v$,
 )
-By initiate $v_0 = v_pi_0$, VI and PI differ at step $4$. More specifically, examine the step of #key("solving") $key(v_pi_1 = r_pi_1 + gamma P_pi_1 v_pi_1)$:
+Initializing with $v_0 = v_pi_0$, VI and PI differ at step $4$. More specifically, consider the step of #key("solving") $key(v_pi_1 = r_pi_1 + gamma P_pi_1 v_pi_1)$:
 $
                                                            v_(pi_1)^((0)) & = v_0 \
             text("VI") arrow.l.long warm(v_1) arrow.l.long v_(pi_1)^((1)) & = r_pi_1 + gamma P_pi_1 v_(pi_1)^((0)) \
@@ -142,4 +142,4 @@ $
 
 - *VI* computes #key("once").
 - *PI* computes #key("an infinite number of iterations").
-- *TPI* computes #key("a finite number of iterations") (say $j$). The rest iterations from $j$ to $infinity$ are truncated.
+- *TPI* computes #key("a finite number of iterations") (say $j$). The remaining iterations from $j$ to $infinity$ are truncated.
