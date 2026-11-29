@@ -8,13 +8,13 @@ The current notebook compares three dynamic-programming methods:
 - policy iteration (PI)
 - truncated policy iteration (TPI)
 
-All three share one iterative PE loop: VI uses one PE backup per PU, PI evaluates to convergence, and TPI uses a finite number of PE backups. We use PU for the greedy step in both VI and PI, so PI always means policy iteration.
+All three share one iterative PE loop: VI uses one PE backup per PIM, PI evaluates to convergence, and TPI uses a finite number of PE backups. We use PIM for the greedy step in both VI and PI, so PI always means policy iteration.
 
 The implementation uses **PyTorch**, **NumPy**, and **Plotly** only; it does not use Gym or any other reinforcement-learning library.
 
 The gridworld is stochastic by default (`slip_prob=0.1`); pass `slip_prob=0` to `GridWorld` for deterministic transitions.
 
-The notebook notation follows `../notes/bellman-equation.typ`; the VI section follows the L4 lecture slides and splits each iteration into a policy update (PU) and a value update (VU). The Plotly palette matches `../notes/colors.typ`.
+The notebook notation follows `../notes/bellman-equation.typ`; the VI section follows the L4 lecture slides, using PIM for the greedy step (called a policy update in the slides) and VU for the value update. The Plotly palette matches `../notes/colors.typ`.
 
 ## Environment
 
@@ -52,6 +52,6 @@ The environment module is intentionally separate so future labs (for example Mon
 ## Notebook contents
 
 1. Gridworld MDP with obstacles, a terminal state, and slippery transitions.
-2. From-scratch implementations of VI (split into PU and VU), PI, and TPI.
+2. From-scratch implementations of VI (split into PIM and VU), PI, and TPI.
 3. Interactive Plotly comparison of value error, optimal actions, wall time, and work (Bellman backups / outer iterations).
 4. Discussion of the trade-offs and when each method is preferable.
