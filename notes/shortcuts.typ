@@ -1,7 +1,7 @@
 // Shared math shortcuts for notes.
 
 // Conditional-probability bar with relation spacing.
-#let given = math.class("relation", "|")
+#let given = math.class("opening", "|")
 
 // Long transition arrow with an action label above it.
 #let longArrow(label) = math.class(
