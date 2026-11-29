@@ -15,8 +15,8 @@ The *contraction mapping theorem* suggests an iterative algorithm:
 $
   key(v_(k+1)) = f(v_k) = max_pi (r_pi + gamma P_pi v), quad k = 0,1,2 dots
 $
-This iteration can be decomposed into two steps.
-- *Step 1: policy update (PU).* This step solves
+This iteration can be decomposed into two steps. Here PIM denotes the greedy policy improvement step; the L4 slides call this operation a policy update.
+- *Step 1: policy improvement (PIM).* This step solves
 $ pi_(k+1) = arg max_pi (r_pi + gamma P_pi v_k) $
 where $v_k$ is given.
 - *Step 2: value update (VU).* This step computes
@@ -25,7 +25,7 @@ Initialize with a guess $v_0$.
 
 == VI - Elementwise Form
 
-=== Step 1: policy update
+=== Step 1: policy improvement
 $
   pi_(k+1) = arg max_pi (r_pi + gamma P_pi v_k) \
   arrow.l.r.double pi_(k+1)(s) = arg max_pi sum_a pi(a given s) warm(underbrace([sum_r p(r given s, a)r + gamma sum_s' p(s' given s, a) key(v_k (s'))], warm(actionValue(s, a, policy: k)))), quad s in cal(S)
@@ -51,7 +51,7 @@ $
 
 === Procedure Summary
 $
-  key(v_k (s)) longArrow("PU") pi_(k+1) (a given s) longArrow("VU") key(v_(k+1) (s)) longArrow("PU") dots
+  key(v_k (s)) longArrow("PIM") pi_(k+1) (a given s) longArrow("VU") key(v_(k+1) (s)) longArrow("PIM") dots
 $
 
 == Policy Iteration (PI)
@@ -66,7 +66,7 @@ $
 $
 where $pi_k$ is given.
 
-- *Step 2: policy improvement (PI).*
+- *Step 2: policy improvement (PIM).*
 $
   pi_(k+1) = arg max_pi (r_pi + gamma P_pi v_pi_k)
 $
@@ -95,7 +95,7 @@ where $a_k^*(s) = arg max_a actionValue(s, a, policy: pi_k)$.
 
 === Procedure Summary
 $
-  pi_k longArrow("PE") key(v_pi_k) longArrow("PI") pi_(k+1) longArrow("PE") dots
+  pi_k longArrow("PE") key(v_pi_k) longArrow("PIM") pi_(k+1) longArrow("PE") dots
 $
 
 == Truncated Policy Iteration (TPI)
@@ -103,8 +103,8 @@ $
 === Compare VI and PI
 The two algorithms are closely related:
 $
-  text("PI")&: pi_0 longArrow("PE") &v_pi_0 &longArrow("PI") &pi_1 &longArrow("PE") &v_pi_1 &longArrow("PI") &pi_2 &longArrow("PE") &v_pi_2 &longArrow("PI") dots\
-  text("VI")&: &v_0 &longArrow("PU") &pi'_1 &longArrow("VU") &v_1 &longArrow("PU") &pi'_2 &longArrow("VU") &v_2 &longArrow("PU") dots
+  text("PI")&: pi_0 longArrow("PE") &v_pi_0 &longArrow("PIM") &pi_1 &longArrow("PE") &v_pi_1 &longArrow("PIM") &pi_2 &longArrow("PE") &v_pi_2 &longArrow("PIM") dots\
+  text("VI")&: &v_0 &longArrow("PIM") &pi'_1 &longArrow("VU") &v_1 &longArrow("PIM") &pi'_2 &longArrow("VU") &v_2 &longArrow("PIM") dots
 $
 More precisely:
 #table(
