@@ -8,6 +8,8 @@ The current notebook compares three dynamic-programming methods:
 - policy iteration
 - truncated policy iteration
 
+All three share one iterative policy-evaluation loop: value iteration uses one backup per policy update, policy iteration evaluates to convergence, and truncated policy iteration uses a finite number of backups.
+
 The implementation uses **PyTorch**, **NumPy**, and **Plotly** only; it does not use Gym or any other reinforcement-learning library.
 
 The gridworld is stochastic by default (`slip_prob=0.1`); pass `slip_prob=0` to `GridWorld` for deterministic transitions.
@@ -51,5 +53,5 @@ The environment module is intentionally separate so future labs (for example Mon
 
 1. Gridworld MDP with obstacles, a terminal state, and slippery transitions.
 2. From-scratch implementations of value iteration (split into policy update and value update), policy iteration, and truncated policy iteration.
-3. Interactive Plotly comparison of value error, optimal actions, wall time, and work (Bellman backups / linear solves).
+3. Interactive Plotly comparison of value error, optimal actions, wall time, and work (Bellman backups / outer iterations).
 4. Discussion of the trade-offs and when each method is preferable.

@@ -12,7 +12,7 @@ import plotly.io as pio
 import torch
 from plotly.subplots import make_subplots
 
-from algorithms import Result, value_errors
+from algorithms import Result, outer_value_errors, value_errors
 from gridworld import ACTION_ARROWS, GridWorld
 
 pio.renderers.default = "plotly_mimetype"
@@ -192,68 +192,58 @@ def plot_value_policy(
 
 
 def plot_convergence(
-    vi_result: Result,
-    truncated_results: list[Result],
-    pi_result: Result,
+    results: list[Result],
     V_star: torch.Tensor,
 ) -> go.Figure:
-    """Value-error curves for value iteration, truncated PI, and policy iteration."""
+    """Value-error curves versus Bellman backups and outer iterations."""
     fig = make_subplots(
         rows=1,
         cols=2,
-        subplot_titles=("Value iteration vs. truncated PI", "Policy iteration"),
+        subplot_titles=(
+            "Value error vs. Bellman backups",
+            "Value error vs. outer iterations",
+        ),
         horizontal_spacing=0.10,
     )
 
-    fig.add_trace(
-        go.Scatter(
-            x=vi_result.backup_index,
-            y=value_errors(vi_result, V_star),
-            mode="lines",
-            name="Value iteration",
-            line=dict(color=PALETTE["key"], width=2.2),
-        ),
-        row=1,
-        col=1,
-    )
+    for res in results:
+        if res.eval_steps == 1:
+            color, dash = PALETTE["key"], "solid"
+        elif res.eval_steps is None:
+            color, dash = PALETTE["ink"], "solid"
+        elif res.eval_steps == 5:
+            color, dash = "#d97706", "dash"
+        else:
+            color, dash = "#92400e", "dot"
 
-    selected = [res for res in truncated_results if res.eval_steps in (5, 20)]
-    colors = {5: "#d97706", 20: "#92400e"}
-    dashes = {5: "dash", 20: "solid"}
-    for res in selected:
         fig.add_trace(
             go.Scatter(
                 x=res.backup_index,
                 y=value_errors(res, V_star),
                 mode="lines",
                 name=res.name,
-                line=dict(
-                    color=colors.get(res.eval_steps, PALETTE["warm"]),
-                    width=1.6,
-                    dash=dashes.get(res.eval_steps, "solid"),
-                ),
+                line=dict(color=color, width=2.0, dash=dash),
             ),
             row=1,
             col=1,
         )
-
-    fig.add_trace(
-        go.Scatter(
-            x=pi_result.backup_index,
-            y=value_errors(pi_result, V_star),
-            mode="lines+markers",
-            name="Policy iteration",
-            line=dict(color=PALETTE["key"], width=2.2),
-            marker=dict(size=6),
-        ),
-        row=1,
-        col=2,
-    )
+        fig.add_trace(
+            go.Scatter(
+                x=res.outer_index,
+                y=outer_value_errors(res, V_star),
+                mode="lines",
+                name=res.name,
+                line=dict(color=color, width=2.0, dash=dash),
+                showlegend=False,
+            ),
+            row=1,
+            col=2,
+        )
 
     fig.update_yaxes(
         type="log",
         exponentformat="power",
-        title_text="||v<sub>k</sub> − v*||<sub>∞</sub>",
+        title_text="||v - v*||<sub>∞</sub>",
         gridcolor=PALETTE["rule"],
         row=1,
         col=1,
@@ -261,13 +251,19 @@ def plot_convergence(
     fig.update_yaxes(
         type="log",
         exponentformat="power",
-        title_text="||v<sub>k</sub> − v*||<sub>∞</sub>",
+        title_text="||v - v*||<sub>∞</sub>",
         gridcolor=PALETTE["rule"],
         row=1,
         col=2,
     )
-    fig.update_xaxes(title_text="Bellman backups", gridcolor=PALETTE["rule"], row=1, col=1)
-    fig.update_xaxes(title_text="Policy iteration round", gridcolor=PALETTE["rule"], row=1, col=2)
+    fig.update_xaxes(
+        type="log",
+        title_text="Bellman backups (log scale)",
+        gridcolor=PALETTE["rule"],
+        row=1,
+        col=1,
+    )
+    fig.update_xaxes(title_text="Outer iterations", gridcolor=PALETTE["rule"], row=1, col=2)
     for col in (1, 2):
         fig.add_hline(
             y=1e-8,
@@ -281,7 +277,7 @@ def plot_convergence(
     fig.update_layout(
         template="plotly_white",
         height=500,
-        width=1100,
+        width=1150,
         margin=dict(l=60, r=20, t=60, b=125),
         legend=dict(orientation="h", yanchor="top", y=-0.24, xanchor="center", x=0.5),
         hovermode="x unified",
@@ -326,7 +322,7 @@ def plot_work(
             x=[min(ms), max(ms)],
             y=[vi_result.wall_time * 1000] * 2,
             mode="lines",
-            name="Value iteration",
+            name=vi_result.name,
             line=dict(color=PALETTE["warm"], dash="dash", width=1.6),
         ),
         row=1,
@@ -337,7 +333,7 @@ def plot_work(
             x=[min(ms), max(ms)],
             y=[pi_result.wall_time * 1000] * 2,
             mode="lines",
-            name="Policy iteration",
+            name=pi_result.name,
             line=dict(color=PALETTE["muted"], dash="dot", width=1.6),
         ),
         row=1,

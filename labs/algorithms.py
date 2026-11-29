@@ -1,8 +1,8 @@
 """Shared result types and Bellman helpers for the planning lab.
 
-The iteration functions themselves live in the notebook; this module contains
-the pieces they share and the exact policy-evaluation routine used by policy
-iteration.
+The iteration algorithms themselves live in the notebook. Policy evaluation is
+iterative too: this keeps value iteration, policy iteration, and truncated
+policy iteration structurally identical.
 """
 
 from __future__ import annotations
@@ -25,11 +25,12 @@ class Result:
     policy: torch.Tensor
     outer_iterations: int
     bellman_backups: int
-    linear_solves: int
     wall_time: float
     deltas: list[float] = field(default_factory=list)
     V_history: list[torch.Tensor] = field(default_factory=list)
     backup_index: list[int] = field(default_factory=list)
+    outer_V_history: list[torch.Tensor] = field(default_factory=list)
+    outer_index: list[int] = field(default_factory=list)
     eval_steps: Optional[int] = None
 
 
@@ -41,15 +42,6 @@ def q_values(V: torch.Tensor, env: GridWorld) -> torch.Tensor:
 def greedy_policy(V: torch.Tensor, env: GridWorld) -> torch.Tensor:
     """Return the deterministic greedy policy pi(s) = argmax_a q(s, a)."""
     return q_values(V, env).argmax(dim=1)
-
-
-def policy_evaluation(policy: torch.Tensor, env: GridWorld) -> torch.Tensor:
-    """Exact policy evaluation by solving (I - gamma P_pi) v_pi = r_pi."""
-    idx = torch.arange(env.num_states)
-    P_pi = env.P[idx, policy]
-    r_pi = env.r[idx, policy]
-    A = torch.eye(env.num_states) - env.gamma * P_pi
-    return torch.linalg.solve(A, r_pi)
 
 
 def optimal_action_fraction(
@@ -66,6 +58,12 @@ def optimal_action_fraction(
 
 
 def value_errors(result: Result, V_star: torch.Tensor) -> np.ndarray:
-    """Return ||v_k - v*||_infinity for every stored value iterate."""
+    """Return ||v_k - v*||_infinity for every stored Bellman backup."""
     errors = [torch.max(torch.abs(Vk - V_star)).item() for Vk in result.V_history]
+    return np.maximum(np.asarray(errors), 1e-12)
+
+
+def outer_value_errors(result: Result, V_star: torch.Tensor) -> np.ndarray:
+    """Return ||v - v*||_infinity after each outer iteration."""
+    errors = [torch.max(torch.abs(Vk - V_star)).item() for Vk in result.outer_V_history]
     return np.maximum(np.asarray(errors), 1e-12)
