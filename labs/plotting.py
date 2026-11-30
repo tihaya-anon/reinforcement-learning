@@ -35,7 +35,7 @@ VALUE_COLORSCALE = [
 
 def plot_value_policy(
     env: GridWorld,
-    results: list[Result],
+    results: list,
     title: str = "Optimal values and greedy policies (★ terminal, S start)",
 ) -> go.Figure:
     """Interactive heatmaps of state values with greedy-policy arrows."""
@@ -292,10 +292,17 @@ def plot_work(
     pi_result: Result,
 ) -> go.Figure:
     """Runtime and backup-count trade-offs for truncated policy iteration."""
-    ms = [int(res.pe_steps) for res in truncated_results]
-    times = [res.wall_time * 1000 for res in truncated_results]
-    backups = [res.bellman_backups for res in truncated_results]
-    outer = [res.outer_iterations for res in truncated_results]
+    ms: list[int] = []
+    times: list[float] = []
+    backups: list[int] = []
+    outer: list[int] = []
+    for res in truncated_results:
+        if res.pe_steps is None:
+            continue
+        ms.append(int(res.pe_steps))
+        times.append(res.wall_time * 1000)
+        backups.append(res.bellman_backups)
+        outer.append(res.outer_iterations)
 
     fig = make_subplots(
         rows=1,
@@ -401,6 +408,146 @@ def plot_work(
         margin=dict(l=60, r=20, t=60, b=125),
         legend=dict(orientation="h", yanchor="top", y=-0.24, xanchor="center", x=0.5),
         hovermode="x unified",
+        font=dict(family="Inter, system-ui, sans-serif", color=PALETTE["ink"]),
+    )
+    return fig
+
+
+def plot_mc_learning(results: list) -> go.Figure:
+    """Q-error and optimal-action curves for Monte Carlo algorithms."""
+    fig = make_subplots(
+        rows=1,
+        cols=2,
+        subplot_titles=(
+            "Q error vs. episodes",
+            "Optimal actions vs. episodes",
+        ),
+        horizontal_spacing=0.10,
+    )
+
+    colors = [PALETTE["key"], PALETTE["warm"], "#d97706", PALETTE["muted"]]
+    for i, res in enumerate(results):
+        color = colors[i % len(colors)]
+        q_hist = np.maximum(np.asarray(res.q_errors), 1e-12)
+
+        fig.add_trace(
+            go.Scatter(
+                x=res.episode_index,
+                y=q_hist,
+                mode="lines+markers",
+                name=res.name,
+                line=dict(color=color, width=2.0),
+                marker=dict(size=4),
+            ),
+            row=1,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=res.episode_index,
+                y=res.opt_fracs,
+                mode="lines+markers",
+                name=res.name,
+                line=dict(color=color, width=2.0),
+                marker=dict(size=4),
+                showlegend=False,
+            ),
+            row=1,
+            col=2,
+        )
+
+    fig.update_yaxes(
+        type="log",
+        exponentformat="power",
+        title_text="||Q - Q*||<sub>∞</sub>",
+        gridcolor=PALETTE["rule"],
+        row=1,
+        col=1,
+    )
+    fig.update_yaxes(
+        title_text="Optimal action fraction",
+        tickformat=".0%",
+        range=[0, 1.02],
+        gridcolor=PALETTE["rule"],
+        row=1,
+        col=2,
+    )
+    fig.update_xaxes(title_text="Episodes", gridcolor=PALETTE["rule"], row=1, col=1)
+    fig.update_xaxes(title_text="Episodes", gridcolor=PALETTE["rule"], row=1, col=2)
+    fig.update_layout(
+        template="plotly_white",
+        height=470,
+        width=1150,
+        margin=dict(l=60, r=20, t=60, b=120),
+        legend=dict(orientation="h", yanchor="top", y=-0.24, xanchor="center", x=0.5),
+        hovermode="x unified",
+        font=dict(family="Inter, system-ui, sans-serif", color=PALETTE["ink"]),
+    )
+    return fig
+
+
+def plot_epsilon_sweep(
+    epsilons: list[float],
+    q_errors: list[float],
+    opt_fracs: list[float],
+) -> go.Figure:
+    """Final performance of fixed-epsilon MC control as epsilon varies."""
+    fig = make_subplots(
+        rows=1,
+        cols=2,
+        subplot_titles=("Final Q error", "Final optimal action fraction"),
+        horizontal_spacing=0.12,
+    )
+
+    fig.add_trace(
+        go.Scatter(
+            x=epsilons,
+            y=np.maximum(np.asarray(q_errors), 1e-12),
+            mode="lines+markers",
+            name="Q error",
+            line=dict(color=PALETTE["warm"], width=2.2),
+            marker=dict(size=7),
+        ),
+        row=1,
+        col=1,
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=epsilons,
+            y=opt_fracs,
+            mode="lines+markers",
+            name="Optimal actions",
+            line=dict(color=PALETTE["key"], width=2.2),
+            marker=dict(size=7),
+        ),
+        row=1,
+        col=2,
+    )
+
+    fig.update_yaxes(
+        type="log",
+        exponentformat="power",
+        title_text="||Q - Q*||<sub>∞</sub>",
+        gridcolor=PALETTE["rule"],
+        row=1,
+        col=1,
+    )
+    fig.update_yaxes(
+        title_text="Optimal action fraction",
+        tickformat=".0%",
+        range=[0, 1.02],
+        gridcolor=PALETTE["rule"],
+        row=1,
+        col=2,
+    )
+    fig.update_xaxes(title_text="ε", gridcolor=PALETTE["rule"], row=1, col=1)
+    fig.update_xaxes(title_text="ε", gridcolor=PALETTE["rule"], row=1, col=2)
+    fig.update_layout(
+        template="plotly_white",
+        height=440,
+        width=1000,
+        margin=dict(l=60, r=20, t=60, b=90),
+        showlegend=False,
         font=dict(family="Inter, system-ui, sans-serif", color=PALETTE["ink"]),
     )
     return fig
