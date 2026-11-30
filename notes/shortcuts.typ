@@ -29,3 +29,17 @@
   ]
   #body
 ]
+
+// Boxed procedure with a title, kept together on one page.
+#let procedure(title: "Procedure", body) = block(
+  breakable: false,
+  stroke: (left: 2pt + palette.rule),
+  inset: (left: 1em, y: 0.6em),
+  above: 1em,
+  below: 1em,
+)[
+  #block(below: 0.4em)[
+    #text(weight: "bold")[#title]
+  ]
+  #body
+]

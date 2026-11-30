@@ -1,6 +1,6 @@
 #import "config.typ": conf
 #import "colors.typ": key, warm
-#import "shortcuts.typ": actionValue, given, longArrow, remark, stateValue
+#import "shortcuts.typ": actionValue, given, longArrow, procedure, remark, stateValue
 
 #show: conf
 
@@ -157,24 +157,26 @@ $
 
 Policy improvement consists of two substeps. Given the current state value $v_k$, we first compute the action value
 $
-  warm(q_k(s,a)) = sum_r p(r given s,a) r + gamma sum_(s') p(s' given s,a) key(v_k(s')), quad forall (s,a) in cal(S) times cal(A),
+  warm(q_k (s,a)) = sum_r p(r given s,a) r + gamma sum_(s') p(s' given s,a) key(v_k (s')), quad forall (s,a) in cal(S) times cal(A),
 $
 and then act greedily:
 $
   pi_(k+1)(a given s) = cases(
     1 quad & a = a_k^*(s),
     0 quad & a eq.not a_k^*(s)
-  ), quad a_k^*(s) = arg max_a warm(q_k(s,a)).
+  ), quad a_k^*(s) = arg max_a warm(q_k (s,a)).
 $
 
-+ *Initialization.* Choose an arbitrary state value $v_0$ for every state.
-+ *Policy improvement (PIM).* Form $warm(q_k)$ from $key(v_k)$, then act greedily with respect to it.
-+ *Policy evaluation (PE).* Evaluate the resulting policy $pi_(k+1)$ by computing its state value:
-  - *VI*: one iteration;
-  - *TPI*: $warm(j)$ iterations, with the remainder truncated;
-  - *PI*: infinitely many iterations.
-+ *Repeat.* Set $k arrow.l k+1$ and return to policy improvement.
-+ *Termination.* Stop when the iteration budget is exhausted (VI, TPI), or when the state value or the policy has converged (PI).
+#procedure[
+  + *Initialization.* Choose an arbitrary state value $v_0$ for every state.
+  + *Policy improvement (PIM).* Form $warm(q_k)$ from $key(v_k)$, then act greedily with respect to it.
+  + *Policy evaluation (PE).* Evaluate the resulting policy $pi_(k+1)$ by computing its state value:
+    - *VI*: one iteration;
+    - *TPI*: $warm(j)$ iterations, with the remainder truncated;
+    - *PI*: infinitely many iterations.
+  + *Repeat.* Set $k arrow.l k+1$ and return to policy improvement.
+  + *Termination.* Stop when the iteration budget is exhausted (VI, TPI), or when the state value or the policy has converged (PI).
+]
 
 #remark("A remark on greedy policies")[
   Every policy in this note is greedy: at each state it takes the action with the largest action value. This is a convenient assumption, not a universal rule---later we will encounter policies that deliberately randomize their actions. Before then, it is worth pausing to ask why a policy *must* always choose the best $warm(q)$. The action value is only an estimate, and it is recomputed at every iteration; is the action that currently looks best really the one we should commit to?
