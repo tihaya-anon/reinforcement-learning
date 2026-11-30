@@ -16,7 +16,7 @@ $
 $
 Then
 $
-   EE[macron(x)] & = EE[X], \
+  EE[macron(x)] & = EE[X], \
   var[macron(x)] & = 1/N var[X].
 $ <eq:lln>
 Thus $macron(x)$ is an unbiased estimator of $EE[X]$, and its variance tends to zero as $N -> infinity$. This is why expectations can be estimated by averaging samples.
@@ -30,7 +30,7 @@ MC Basic is the simplest Monte Carlo algorithm. It follows the policy iteration 
 The policy improvement step is
 $
   pi_(k+1)(s) & = arg max_pi sum_a pi(a given s) [sum_r p(r given s, a) r + gamma sum_(s') p(s' given s, a) v_(pi_k)(s')] \
-              & = arg max_pi sum_a pi(a given s) key(actionValue(s, a, policy: pi_k)), quad s in cal(S).
+               & = arg max_pi sum_a pi(a given s) key(actionValue(s, a, policy: pi_k)), quad s in cal(S).
 $ <eq:mc-pim>
 The key quantity is therefore $key(actionValue(s, a, policy: pi_k))$.
 
@@ -117,32 +117,36 @@ The policy is updated at every *step*. The procedure above is the every-visit ve
 
 The name *exploring starts* refers to the assumption that every state–action pair can be used as a starting point, so that all pairs are visited often enough.
 
-== MC $epsilon.alt$-Greedy
-MC Exploring Starts requires *every* state–action pair can be used as a starting point, that's because under greedy policy, there's chance that some states wont be visited anymore. By add stochastism to policy deliberately, we can explore state-action pair during an episode, so that we dont need to explore starts to ensure all pairs are visited often enough.
+== MC $epsilon$-Greedy
 
-The only difference between MC Exploring Starts and MC $epsilon.alt$-Greedy is the latter's policy. We let the policy be able to choose non-optimal actions at some chance (control by the parametre $epsilon.alt$)
+MC Exploring Starts assumes that *every* state–action pair can be used as a starting point. This assumption is needed because, under a greedy policy, some states may never be visited. If we deliberately add stochasticity to the policy, the agent can explore state–action pairs within a single episode, so exploring starts are no longer necessary.
 
-Let $a^* = arg max_a q(s, a), epsilon.alt in (0,1]$.
+The key difference between MC Exploring Starts and MC $epsilon$-Greedy is the policy. Instead of acting greedily, the agent sometimes chooses a non-optimal action. Let $epsilon in [0, 1]$ control how often this happens.
+
+For a state $s$, let $a^*(s) = arg max_a q(s, a)$. The $epsilon$-greedy policy is
 $
-  pi_epsilon.alt (a given s) = cases(
-    1 - (abs(cal(A)(s))-1)/abs(cal(A)(s)) epsilon.alt quad & a = a^*,
-    1/abs(cal(A)(s))epsilon.alt quad & a eq.not a^*
-  ) quad pi_(epsilon.alt=0) (a given s) = cases(
-    1 quad & a = a^*,
-    0 quad & a eq.not a^*
-  ) quad pi_(epsilon.alt=1) (a given s) = cases(
-    1/abs(cal(A)(s)) quad & a = a^*,
-    1/abs(cal(A)(s)) quad & a eq.not a^*
-  )
+  pi_epsilon (a given s) = cases(
+    1 - (abs(cal(A)(s)) - 1)/abs(cal(A)(s)) epsilon quad & a = a^*(s),
+    1/abs(cal(A)(s)) epsilon quad & a eq.not a^*(s)
+  ).
 $
-If $epsilon.alt = 0$, $pi(a given s)$ degrades to greedy policy that always choose the best action. If $epsilon.alt = 1$, $pi(a given s)$ becomes totally random.
+Equivalently, the agent takes the greedy action with probability $1 - epsilon$, and with probability $epsilon$ it samples an action uniformly from $cal(A)(s)$. In the limiting cases,
+$
+  pi_(epsilon=0) (a given s) = cases(
+    1 quad & a = a^*(s),
+    0 quad & a eq.not a^*(s)
+  ),
+  quad
+  pi_(epsilon=1) (a given s) = 1/abs(cal(A)(s)).
+$
+Thus $epsilon = 0$ recovers the greedy policy, while $epsilon = 1$ gives a uniformly random policy.
 
-Now put the $epsilon.alt$-greedy policy in MC Exploring Starts.
+We can now drop the exploring-starts assumption and use the $epsilon$-greedy policy in the same every-visit MC procedure: episodes may start from any initial state, and exploration is provided by the policy itself.
 
 #procedure[
-  + *Initialization.* Choose an arbitrary policy $pi_0$; initialize $hat(q)_0 (s, a)$ arbitrarily and set $N(s, a) = 0$ for all $(s, a)$.
-  + For each episode:
-    - Choose an exploring start $(s_0, a_0)$ such that every pair can be selected, and generate an episode following $pi_k$:
+  + *Initialization.* Initialize $hat(q)_0 (s, a)$ arbitrarily, set $N(s, a) = 0$ for all $(s, a)$, and let $pi_0$ be $epsilon$-greedy with respect to $hat(q)_0$.
+  + *For each episode:*
+    - Generate an episode from the environment's initial state, following the current $epsilon$-greedy policy $pi_k$:
       $
         s_0, a_0, r_1, dots, s_(T-1), a_(T-1), r_T.
       $
@@ -152,15 +156,15 @@ Now put the $epsilon.alt$-greedy policy in MC Exploring Starts.
         $
           hat(q)_k (s_t, a_t) arrow.l (N(s_t, a_t) hat(q)_k (s_t, a_t) + g) / (N(s_t, a_t) + 1), quad N(s_t, a_t) arrow.l N(s_t, a_t) + 1.
         $
-      - *Policy improvement.* Update the policy at every step of the episode:
+      - *Policy improvement.* Update the policy at every step:
         $
           pi_(k+1)(a given s_t) = cases(
-            1 - (abs(cal(A)(s_t))-1)/abs(cal(A)(s_t)) epsilon.alt quad & a = a_k^*(s_t),
-            1/abs(cal(A)(s_t))epsilon.alt quad & a eq.not a_k^*(s_t)
-          ), quad a_k^*(s_t) = arg max_a hat(q)_k (s_t, a)
+            1 - (abs(cal(A)(s_t)) - 1)/abs(cal(A)(s_t)) epsilon quad & a = a_k^*(s_t),
+            1/abs(cal(A)(s_t)) epsilon quad & a eq.not a_k^*(s_t)
+          ), quad a_k^*(s_t) = arg max_a hat(q)_k (s_t, a).
         $
   + *Repeat.* Set $k arrow.l k+1$ and return to policy evaluation.
   + *Termination.* Stop when the policy no longer changes, or when the action-value estimates stabilize.
 ]
 
-Note that, due to stochastism, $epsilon.alt$-greedy policies are not always optimal, so we usually use a decaying $epsilon.alt$.
+Since $epsilon$-greedy policies are stochastic, they are not necessarily optimal; in practice, $epsilon$ is often decayed over time.
