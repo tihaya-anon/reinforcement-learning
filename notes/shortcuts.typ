@@ -1,4 +1,6 @@
-// Shared math shortcuts for notes.
+// Shared math shortcuts and callouts for notes.
+
+#import "colors.typ": palette
 
 // Conditional-probability bar with relation spacing.
 #let given = math.class("opening", "|")
@@ -14,3 +16,16 @@
 #let actionValue(state, action, policy: $pi$) = $q_(#policy)(#state, #action)$
 
 #let var = text("Var")
+
+// Highlighted aside with a title and a colored left rule.
+#let remark(title, body) = block(
+  stroke: (left: 3pt + palette.warm),
+  inset: (left: 1em, y: 0.7em),
+  above: 1em,
+  below: 1em,
+)[
+  #block(below: 0.6em)[
+    #text(weight: "bold")[#title]
+  ]
+  #body
+]
