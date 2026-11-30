@@ -2,7 +2,7 @@
 
 Tabular reinforcement-learning labs built on a shared stochastic gridworld environment.
 
-The current notebook compares three dynamic-programming methods:
+The current lab compares three dynamic-programming methods:
 
 - value iteration (VI)
 - policy iteration (PI)
@@ -14,7 +14,7 @@ The implementation uses **PyTorch**, **NumPy**, and **Plotly** only; it does not
 
 The gridworld is stochastic by default (`slip_prob=0.1`); pass `slip_prob=0` to `GridWorld` for deterministic transitions.
 
-The notebook notation follows `../notes/bellman-equation.typ`; the VI section follows the L4 lecture slides, using PIM for the greedy step (called a policy update in the slides) and VU for the value update. The Plotly palette matches `../notes/colors.typ`.
+The lab notation follows `../notes/bellman-equation.typ`; the VI section follows the L4 lecture slides, using PIM for the greedy step (called a policy update in the slides) and VU for the value update. The Plotly palette matches `../notes/colors.typ`.
 
 ## Environment
 
@@ -28,16 +28,23 @@ uv sync
 uv run python -m ipykernel install --sys-prefix \
   --name gridworld \
   --display-name "Python (gridworld uv)"
+```
+
+The notebook is generated from `dynamic_programming.py`; edit the Python source, not the notebook. To generate and open it:
+
+```bash
+# Generate dynamic_programming.ipynb from the Python source.
+uv run jupytext --to notebook dynamic_programming.py
 
 uv run jupyter lab
 ```
 
 Open `dynamic_programming.ipynb` and select the **Python (gridworld uv)** kernel. The visualizations use Plotly's notebook MIME renderer, so they are interactive in JupyterLab.
 
-To execute the notebook from the command line:
+To regenerate and execute the notebook from the command line:
 
 ```bash
-uv run jupyter nbconvert --to notebook --execute --inplace dynamic_programming.ipynb
+uv run jupytext --to notebook --execute dynamic_programming.py
 ```
 
 ## Structure
@@ -45,11 +52,12 @@ uv run jupyter nbconvert --to notebook --execute --inplace dynamic_programming.i
 - `gridworld.py` — the shared gridworld environment and its dense transition tensors.
 - `algorithms.py` — shared `Result` type and Bellman helpers.
 - `plotting.py` — Plotly visualizations (value/policy heatmaps, convergence, runtime).
-- `dynamic_programming.ipynb` — VI, PI, and TPI.
+- `dynamic_programming.py` — the source for the VI, PI, and TPI lab.
+- `dynamic_programming.ipynb` — the generated notebook (ignored by git; do not edit by hand).
 
 The environment module is intentionally separate so future labs (for example Monte Carlo or Q-table methods) can reuse it.
 
-## Notebook contents
+## Lab contents
 
 1. Gridworld MDP with obstacles, a terminal state, and slippery transitions.
 2. From-scratch implementations of VI (split into PIM and VU), PI, and TPI.
