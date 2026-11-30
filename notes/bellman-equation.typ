@@ -1,6 +1,6 @@
 #import "config.typ": conf
 #import "colors.typ": key, muted, warm
-#import "shortcuts.typ": actionValue, given, longArrow, stateValue
+#import "shortcuts.typ": actionValue, given, longArrow, remark, stateValue
 
 #show: conf
 
@@ -146,6 +146,10 @@ $
 $ <eq:action-from-state>
 
 Equation @eq:state-from-action gives state values from action values; Equation @eq:action-from-state gives the converse.
+
+#remark("Values are description tools")[
+  State value and action value summarize the expected return from a state and from a state--action pair, respectively. They are *description tools*, not ends in themselves: they describe how good a situation is, but they do not prescribe what to do. Whenever a new value-like quantity appears, ask what decision it helps make.
+]
 
 = Bellman Optimality Equation (BOE)
 
