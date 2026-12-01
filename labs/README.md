@@ -12,7 +12,7 @@ All dynamic-programming methods share one iterative PE loop: VI uses one PE back
 
 The Monte Carlo lab samples episodes from the model, estimates action values from returns, and compares greedy improvement with exploring starts and with an ε-greedy behavior policy. It uses a smaller $4 \times 4$ grid because MC Basic needs a full state–action sweep per policy iteration.
 
-The temporal-difference lab updates values from single transitions. It first uses TD(0) to estimate the value of a fixed policy, then compares Sarsa, n-step Sarsa, and Q-learning for control. Sarsa is on-policy, Q-learning is off-policy, and n-step Sarsa interpolates between one-step TD and Monte Carlo.
+The temporal-difference lab updates values from single transitions. It first uses TD(0) to estimate the value of a fixed policy, then compares Sarsa, n-step Sarsa, and Q-learning for control. Sarsa is on-policy, Q-learning is off-policy, and n-step Sarsa interpolates between one-step TD and Monte Carlo. It uses the same $4 \times 4$ grid as the Monte Carlo lab, with 10,000 episodes and a decaying step size.
 
 The implementation uses **PyTorch**, **NumPy**, and **Plotly** only; it does not use Gym or any other reinforcement-learning library.
 

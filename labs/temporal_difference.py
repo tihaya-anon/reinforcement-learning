@@ -52,7 +52,7 @@ for candidate in (Path.cwd(), Path.cwd() / "labs"):
         break
 
 from algorithms import optimal_action_fraction, q_values
-from gridworld import ACTIONS, ACTION_ARROWS, GridWorld, make_default_env
+from gridworld import ACTIONS, ACTION_ARROWS, GridWorld
 from plotting import plot_mc_learning, plot_td_prediction, plot_value_policy
 
 pio.renderers.default = "plotly_mimetype"
@@ -66,12 +66,25 @@ print(f"torch {torch.__version__} | numpy {np.__version__} | renderer: {pio.rend
 # %% [markdown]
 # ## 1. Gridworld environment
 #
-# The environment is the $6 \times 6$ stochastic gridworld used by the planning lab. Some cells are obstacles, one cell is terminal, and the start state is the top-left cell. Each non-terminal step gives reward $-1$, and the discount factor is $\gamma = 0.9$.
+# The environment is a $4 \times 4$ stochastic gridworld with two obstacles, one terminal state, and a start state. It is the same grid used by the Monte Carlo lab, which keeps the learning curves easy to read within a few thousand episodes. Each non-terminal step gives reward $-1$, and the discount factor is $\gamma = 0.9$.
 #
 # The transition tensor `env.P` stores $p(s' \mid s,a)$ and `env.r` stores the expected immediate reward $r(s,a)$. The TD algorithms below interact with the model one transition at a time, exactly as they would with a simulator.
 
 # %%
-env = make_default_env()
+def make_td_env() -> GridWorld:
+    """Small gridworld used by the temporal-difference lab."""
+    return GridWorld(
+        n=4,
+        obstacles={(1, 1), (2, 2)},
+        terminal=(3, 3),
+        start=(0, 0),
+        gamma=0.9,
+        step_reward=-1.0,
+        slip_prob=0.1,
+    )
+
+
+env = make_td_env()
 
 print(env)
 print()
@@ -120,7 +133,7 @@ print(f"Optimal action at start: {ACTION_ARROWS[int(pi_star[start_state])]}")
 
 
 # %% [markdown]
-# For TD(0) prediction we use a fixed ε-greedy policy derived from $Q^*$ with $\epsilon = 0.5$. The large ε keeps the behavior exploratory, so every state is visited often enough to estimate its value.
+# For TD(0) prediction we use a fixed ε-greedy policy derived from $Q^*$ with $\epsilon = 0.3$. The exploration keeps every state visited often enough to estimate its value.
 
 # %%
 def epsilon_greedy_probs(Q: torch.Tensor, epsilon: float) -> torch.Tensor:
@@ -140,7 +153,7 @@ def evaluate_policy(env: GridWorld, policy_probs: torch.Tensor) -> torch.Tensor:
     return torch.linalg.solve(A, r_pi)
 
 
-prediction_probs = epsilon_greedy_probs(Q_star, epsilon=0.5)
+prediction_probs = epsilon_greedy_probs(Q_star, epsilon=0.3)
 V_pi = evaluate_policy(env, prediction_probs)
 
 print(f"Fixed-policy value range: [{V_pi.min():.3f}, {V_pi.max():.3f}]")
@@ -153,9 +166,13 @@ print(f"Fixed-policy value range: [{V_pi.min():.3f}, {V_pi.max():.3f}]")
 #
 # The epsilon schedule is linear:
 # $$
-# \epsilon_k = \epsilon_{\text{start}} + \frac{\min(k, K)}{K}(\epsilon_{\text{end}} - \epsilon_{\text{start}}),
+# \epsilon_k = \epsilon_{\text{start}} + \frac{\min(k, K_\epsilon)}{K_\epsilon}(\epsilon_{\text{end}} - \epsilon_{\text{start}}),
 # $$
-# where $k$ is the episode index and $K$ is the decay horizon. Early episodes explore; later episodes exploit.
+# where $k$ is the episode index and $K_\epsilon$ is the exploration horizon. Early episodes explore; later episodes exploit. The step size decays as
+# $$
+# \alpha_k = \frac{\alpha_0}{1 + k/K_\alpha},
+# $$
+# so early updates move quickly and later updates average out the noise.
 
 # %%
 @dataclass
@@ -225,6 +242,11 @@ def epsilon_at(episode: int, start: float, end: float, decay_episodes: int) -> f
     return start + (end - start) * fraction
 
 
+def alpha_at(episode: int, start: float, decay_episodes: int) -> float:
+    """Decaying step size α_k = α_0 / (1 + k / K_α)."""
+    return start / (1.0 + episode / decay_episodes)
+
+
 # %% [markdown]
 # ## 4. TD(0) prediction
 #
@@ -243,7 +265,7 @@ def td0_prediction(
     policy_probs: torch.Tensor,
     V_pi: torch.Tensor,
     n_episodes: int = 5_000,
-    alpha: float = 0.1,
+    alpha: float = 0.05,
     max_steps: int = 200,
     checkpoint_every: int = 100,
     seed: int = 0,
@@ -324,13 +346,14 @@ def sarsa(
     env: GridWorld,
     Q_star: torch.Tensor,
     V_star: torch.Tensor,
-    n_episodes: int = 5_000,
-    alpha: float = 0.05,
+    n_episodes: int = 10_000,
+    alpha_start: float = 0.05,
+    alpha_decay: int = 7_000,
     epsilon_start: float = 0.2,
     epsilon_end: float = 0.0,
-    decay_episodes: int = 3_500,
+    decay_episodes: int = 7_000,
     max_steps: int = 200,
-    checkpoint_every: int = 100,
+    checkpoint_every: int = 200,
     seed: int = 0,
 ) -> TDResult:
     """On-policy TD control with an ε-greedy behavior policy."""
@@ -343,6 +366,7 @@ def sarsa(
     start_time = time.perf_counter()
 
     for episode in range(1, n_episodes + 1):
+        alpha = alpha_at(episode, alpha_start, alpha_decay)
         epsilon = epsilon_at(episode, epsilon_start, epsilon_end, decay_episodes)
         state = start_state
         action = choose_action(Q, state, epsilon, generator)
@@ -404,13 +428,14 @@ def n_step_sarsa(
     Q_star: torch.Tensor,
     V_star: torch.Tensor,
     n: int = 3,
-    n_episodes: int = 5_000,
-    alpha: float = 0.05,
+    n_episodes: int = 10_000,
+    alpha_start: float = 0.05,
+    alpha_decay: int = 7_000,
     epsilon_start: float = 0.2,
     epsilon_end: float = 0.0,
-    decay_episodes: int = 3_500,
+    decay_episodes: int = 7_000,
     max_steps: int = 200,
-    checkpoint_every: int = 100,
+    checkpoint_every: int = 200,
     seed: int = 0,
 ) -> TDResult:
     """On-policy n-step Sarsa with an ε-greedy behavior policy."""
@@ -424,6 +449,7 @@ def n_step_sarsa(
     start_time = time.perf_counter()
 
     for episode in range(1, n_episodes + 1):
+        alpha = alpha_at(episode, alpha_start, alpha_decay)
         epsilon = epsilon_at(episode, epsilon_start, epsilon_end, decay_episodes)
         state = start_state
         states = [state]
@@ -505,13 +531,14 @@ def q_learning(
     env: GridWorld,
     Q_star: torch.Tensor,
     V_star: torch.Tensor,
-    n_episodes: int = 5_000,
-    alpha: float = 0.05,
+    n_episodes: int = 10_000,
+    alpha_start: float = 0.05,
+    alpha_decay: int = 7_000,
     epsilon_start: float = 0.2,
     epsilon_end: float = 0.0,
-    decay_episodes: int = 3_500,
+    decay_episodes: int = 7_000,
     max_steps: int = 200,
-    checkpoint_every: int = 100,
+    checkpoint_every: int = 200,
     seed: int = 0,
 ) -> TDResult:
     """Off-policy TD control with an ε-greedy behavior policy."""
@@ -524,6 +551,7 @@ def q_learning(
     start_time = time.perf_counter()
 
     for episode in range(1, n_episodes + 1):
+        alpha = alpha_at(episode, alpha_start, alpha_decay)
         epsilon = epsilon_at(episode, epsilon_start, epsilon_end, decay_episodes)
         state = start_state
 
@@ -569,7 +597,7 @@ print(f"Q-learning: {q_result.episodes} episodes, {q_result.updates} updates")
 # %% [markdown]
 # ## 8. Experiments
 #
-# All control algorithms use the same number of episodes, step size, and ε schedule. The table reports:
+# All control algorithms use 10,000 episodes, the same decaying step size, and the same ε schedule. The table reports:
 #
 # - total episodes;
 # - total updates (one per observed transition);
@@ -596,6 +624,9 @@ def control_table(results: list[TDResult], Q_star: torch.Tensor, V_star: torch.T
 control_results = [sarsa_result, *n_step_results, q_result]
 display(Markdown(control_table(control_results, Q_star, V_star, env)))
 
+
+# %% [markdown]
+# In this run, Sarsa and Q-learning reach an optimal greedy action in every state. The n-step variants are also strong: n=3 and n=10 are optimal in every state, and n=5 is optimal in all but one. Their Q error is larger than one-step Sarsa's, showing that a noisier Q-table need not hurt the greedy policy.
 
 # %% [markdown]
 # ### Learning curves
@@ -626,7 +657,7 @@ plot_value_policy(
 #
 # - **TD(0) prediction** converges toward the fixed policy's value. The residual error is largest in rarely visited states, which is why the fixed policy uses a fairly large ε.
 # - **Sarsa** is on-policy: it evaluates the same ε-greedy policy that generates the data. It is stable and usually reaches a good greedy policy.
-# - **n-step Sarsa** interpolates between Sarsa and Monte Carlo. Small $n$ has low variance and a short delay; large $n$ propagates rewards farther but has higher variance. The Q-error curves grow with $n$, while the greedy policy can remain good.
+# - **n-step Sarsa** interpolates between Sarsa and Monte Carlo. Small $n$ has low variance and a short delay; large $n$ propagates rewards farther but has higher variance. The Q-error curves are noisier for larger $n$, while the greedy policy can remain good.
 # - **Q-learning** is off-policy: it follows an ε-greedy behavior policy but bootstraps from the greedy target. It can learn optimal values even when the behavior policy explores, at the cost of noisier updates from the maximum.
 #
 # The comparison is deliberately simple. The algorithms use the same step size and exploration schedule, and the grid is small. The operation counts and wall-clock times are indicative only.
