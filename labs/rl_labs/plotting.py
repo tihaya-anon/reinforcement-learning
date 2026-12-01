@@ -1,6 +1,6 @@
 """Plotly visualizations for the tabular RL labs.
 
-The palette matches `notes/colors.typ` so the lab and the Typst notes share
+The palette matches `notes/common/colors.typ` so the lab and the Typst notes share
 the same visual language.
 """
 

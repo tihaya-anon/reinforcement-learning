@@ -18,7 +18,7 @@ The implementation uses **PyTorch**, **NumPy**, and **Plotly** only; it does not
 
 The gridworld is stochastic by default (`slip_prob=0.1`); pass `slip_prob=0` to `GridWorld` for deterministic transitions.
 
-The lab notation follows the notes; the VI section follows the L4 lecture slides, using PIM for the greedy step (called a policy update in the slides) and VU for the value update. The Plotly palette matches `../notes/colors.typ`.
+The lab notation follows the notes; the VI section follows the L4 lecture slides, using PIM for the greedy step (called a policy update in the slides) and VU for the value update. The Plotly palette matches `../notes/common/colors.typ`.
 
 ## Environment
 

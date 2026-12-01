@@ -1,6 +1,4 @@
-#import "config.typ": conf
-#import "colors.typ": key, warm
-#import "shortcuts.typ": actionValue, given, longArrow, procedure, remark, var
+#import "../common/prelude.typ": *
 
 #show: conf
 
