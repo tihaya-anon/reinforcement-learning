@@ -2,14 +2,17 @@
 
 Tabular reinforcement-learning labs built on a shared stochastic gridworld environment.
 
-The labs currently cover two families of tabular methods:
+The labs currently cover three families of tabular methods:
 
 - **Dynamic programming:** value iteration (VI), policy iteration (PI), and truncated policy iteration (TPI).
 - **Monte Carlo control:** MC Basic, MC Exploring Starts, and MC ε-Greedy.
+- **Temporal-difference learning:** TD(0) prediction, Sarsa, n-step Sarsa, and Q-learning.
 
 All dynamic-programming methods share one iterative PE loop: VI uses one PE backup per PIM, PI evaluates to convergence, and TPI uses a finite number of PE backups. We use PIM for the greedy step in both VI and PI, so PI always means policy iteration.
 
 The Monte Carlo lab samples episodes from the model, estimates action values from returns, and compares greedy improvement with exploring starts and with an ε-greedy behavior policy. It uses a smaller $4 \times 4$ grid because MC Basic needs a full state–action sweep per policy iteration.
+
+The temporal-difference lab updates values from single transitions. It first uses TD(0) to estimate the value of a fixed policy, then compares Sarsa, n-step Sarsa, and Q-learning for control. Sarsa is on-policy, Q-learning is off-policy, and n-step Sarsa interpolates between one-step TD and Monte Carlo.
 
 The implementation uses **PyTorch**, **NumPy**, and **Plotly** only; it does not use Gym or any other reinforcement-learning library.
 
@@ -31,10 +34,10 @@ uv run python -m ipykernel install --sys-prefix \
   --display-name "Python (gridworld uv)"
 ```
 
-The notebooks are generated from the `.py` sources; edit the Python files, not the notebooks. To generate both notebooks and open them:
+The notebooks are generated from the `.py` sources; edit the Python files, not the notebooks. To generate all notebooks and open them:
 
 ```bash
-uv run jupytext --to notebook dynamic_programming.py monte_carlo.py
+uv run jupytext --to notebook dynamic_programming.py monte_carlo.py temporal_difference.py
 
 uv run jupyter lab
 ```
@@ -46,18 +49,20 @@ To regenerate and execute a notebook from the command line:
 ```bash
 uv run jupytext --to notebook --execute dynamic_programming.py
 uv run jupytext --to notebook --execute monte_carlo.py
+uv run jupytext --to notebook --execute temporal_difference.py
 ```
 
 ## Structure
 
 - `gridworld.py` — the shared gridworld environment and its dense transition tensors.
 - `algorithms.py` — shared `Result` type and Bellman helpers.
-- `plotting.py` — Plotly visualizations (value/policy heatmaps, convergence, runtime, MC learning curves).
+- `plotting.py` — Plotly visualizations (value/policy heatmaps, convergence, runtime, MC and TD learning curves, TD prediction curves).
 - `dynamic_programming.py` — the source for the VI, PI, and TPI lab.
 - `monte_carlo.py` — the source for the MC Basic, Exploring Starts, and ε-Greedy lab.
-- `dynamic_programming.ipynb`, `monte_carlo.ipynb` — generated notebooks (ignored by git; do not edit by hand).
+- `temporal_difference.py` — the source for the TD(0), Sarsa, n-step Sarsa, and Q-learning lab.
+- `dynamic_programming.ipynb`, `monte_carlo.ipynb`, `temporal_difference.ipynb` — generated notebooks (ignored by git; do not edit by hand).
 
-The environment module is intentionally separate so future labs (for example Q-table or function-approximation methods) can reuse it.
+The environment module is intentionally separate so future labs (for example function-approximation methods) can reuse it.
 
 ## Lab contents
 
@@ -75,3 +80,10 @@ The environment module is intentionally separate so future labs (for example Q-t
 3. Learning curves for Q error and optimal actions, plus value/policy heatmaps.
 4. A fixed-ε sweep showing the exploration/exploitation trade-off.
 5. Discussion of exploring starts, behavior policies, and noisy estimates for rarely visited pairs.
+
+### Temporal-difference learning
+
+1. TD(0) prediction for a fixed ε-greedy policy, compared with the exact policy value.
+2. Sarsa, n-step Sarsa, and Q-learning with a shared ε-greedy behavior policy.
+3. Learning curves for Q error and optimal actions, plus value/policy heatmaps.
+4. Discussion of bootstrapping, on-policy versus off-policy learning, and the bias–variance trade-off in n-step returns.

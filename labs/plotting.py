@@ -425,7 +425,7 @@ def plot_mc_learning(results: list) -> go.Figure:
         horizontal_spacing=0.10,
     )
 
-    colors = [PALETTE["key"], PALETTE["warm"], "#d97706", PALETTE["muted"]]
+    colors = [PALETTE["key"], PALETTE["warm"], "#d97706", PALETTE["muted"], "#7c3aed"]
     for i, res in enumerate(results):
         color = colors[i % len(colors)]
         q_hist = np.maximum(np.asarray(res.q_errors), 1e-12)
@@ -481,6 +481,41 @@ def plot_mc_learning(results: list) -> go.Figure:
         margin=dict(l=60, r=20, t=60, b=120),
         legend=dict(orientation="h", yanchor="top", y=-0.24, xanchor="center", x=0.5),
         hovermode="x unified",
+        font=dict(family="Inter, system-ui, sans-serif", color=PALETTE["ink"]),
+    )
+    return fig
+
+
+def plot_td_prediction(results: list) -> go.Figure:
+    """Value-error curves for TD(0) prediction on a fixed policy."""
+    fig = go.Figure()
+    colors = [PALETTE["key"], PALETTE["warm"], "#d97706", PALETTE["muted"]]
+
+    for i, res in enumerate(results):
+        fig.add_trace(
+            go.Scatter(
+                x=res.episode_index,
+                y=np.maximum(np.asarray(res.value_errors), 1e-12),
+                mode="lines",
+                name=res.name,
+                line=dict(color=colors[i % len(colors)], width=2.0),
+            )
+        )
+
+    fig.update_yaxes(
+        type="log",
+        exponentformat="power",
+        title_text="||V - v<sub>π</sub>||<sub>∞</sub>",
+        gridcolor=PALETTE["rule"],
+    )
+    fig.update_xaxes(title_text="Episodes", gridcolor=PALETTE["rule"])
+    fig.update_layout(
+        template="plotly_white",
+        height=450,
+        width=900,
+        margin=dict(l=70, r=20, t=40, b=90),
+        hovermode="x unified",
+        legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
         font=dict(family="Inter, system-ui, sans-serif", color=PALETTE["ink"]),
     )
     return fig
