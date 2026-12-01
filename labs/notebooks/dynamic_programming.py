@@ -30,11 +30,11 @@
 #
 # We use PIM for the greedy step in both VI and PI, so PI always means policy iteration.
 #
-# The reusable code lives in separate Python files:
+# The reusable code lives in the `rl_labs` package:
 #
-# - `gridworld.py` defines the stochastic gridworld environment and its transition tensors.
-# - `algorithms.py` contains shared result types and Bellman helpers.
-# - `plotting.py` contains the Plotly visualizations.
+# - `rl_labs/gridworld.py` defines the stochastic gridworld environment and its transition tensors.
+# - `rl_labs/algorithms.py` contains shared result types and Bellman helpers.
+# - `rl_labs/plotting.py` contains the Plotly visualizations.
 #
 # This notebook focuses on the concrete iteration implementations and the comparison experiments. The implementation uses **PyTorch**, **NumPy**, and **Plotly**; no reinforcement-learning library (such as Gym) is used.
 #
@@ -52,20 +52,20 @@ import plotly.io as pio
 import torch
 from IPython.display import Markdown, display
 
-# Allow imports whether the kernel starts in labs/ or in the repository root.
-for candidate in (Path.cwd(), Path.cwd() / "labs"):
-    if (candidate / "gridworld.py").exists():
+# Allow imports whether the kernel starts in notebooks/, labs/, or the repository root.
+for candidate in (Path.cwd(), Path.cwd().parent, Path.cwd() / "labs"):
+    if (candidate / "rl_labs").exists():
         sys.path.insert(0, str(candidate))
         break
 
-from algorithms import (
+from rl_labs.algorithms import (
     Result,
     greedy_policy,
     optimal_action_fraction,
     q_values,
 )
-from gridworld import ACTION_ARROWS, GridWorld, make_default_env
-from plotting import plot_convergence, plot_value_policy, plot_work
+from rl_labs.gridworld import ACTION_ARROWS, GridWorld, make_default_env
+from rl_labs.plotting import plot_convergence, plot_value_policy, plot_work
 
 pio.renderers.default = "plotly_mimetype"
 torch.set_default_dtype(torch.float64)

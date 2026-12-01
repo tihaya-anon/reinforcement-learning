@@ -34,35 +34,48 @@ uv run python -m ipykernel install --sys-prefix \
   --display-name "Python (gridworld uv)"
 ```
 
-The notebooks are generated from the `.py` sources; edit the Python files, not the notebooks. To generate all notebooks and open them:
+The notebooks are generated from the `.py` sources in `notebooks/`; edit those Python files, not the notebooks. To generate all notebooks and open them:
 
 ```bash
-uv run jupytext --to notebook dynamic_programming.py monte_carlo.py temporal_difference.py
+uv run jupytext --to notebook notebooks/dynamic_programming.py notebooks/monte_carlo.py notebooks/temporal_difference.py
 
 uv run jupyter lab
 ```
 
-Open either generated notebook and select the **Python (gridworld uv)** kernel. The visualizations use Plotly's notebook MIME renderer, so they are interactive in JupyterLab.
+Open a generated notebook from `notebooks/` and select the **Python (gridworld uv)** kernel. The visualizations use Plotly's notebook MIME renderer, so they are interactive in JupyterLab.
 
 To regenerate and execute a notebook from the command line:
 
 ```bash
-uv run jupytext --to notebook --execute dynamic_programming.py
-uv run jupytext --to notebook --execute monte_carlo.py
-uv run jupytext --to notebook --execute temporal_difference.py
+uv run jupytext --to notebook --execute notebooks/dynamic_programming.py
+uv run jupytext --to notebook --execute notebooks/monte_carlo.py
+uv run jupytext --to notebook --execute notebooks/temporal_difference.py
 ```
 
 ## Structure
 
-- `gridworld.py` — the shared gridworld environment and its dense transition tensors.
-- `algorithms.py` — shared `Result` type and Bellman helpers.
-- `plotting.py` — Plotly visualizations (value/policy heatmaps, convergence, runtime, MC and TD learning curves, TD prediction curves).
-- `dynamic_programming.py` — the source for the VI, PI, and TPI lab.
-- `monte_carlo.py` — the source for the MC Basic, Exploring Starts, and ε-Greedy lab.
-- `temporal_difference.py` — the source for the TD(0), Sarsa, n-step Sarsa, and Q-learning lab.
-- `dynamic_programming.ipynb`, `monte_carlo.ipynb`, `temporal_difference.ipynb` — generated notebooks (ignored by git; do not edit by hand).
+```
+labs/
+├── rl_labs/                  # shared, importable code
+│   ├── __init__.py
+│   ├── gridworld.py          # gridworld environment and transition tensors
+│   ├── algorithms.py         # Result type and Bellman helpers
+│   └── plotting.py           # Plotly visualizations
+└── notebooks/                # jupytext sources for the notebooks
+    ├── dynamic_programming.py
+    ├── monte_carlo.py
+    └── temporal_difference.py
+```
 
-The environment module is intentionally separate so future labs (for example function-approximation methods) can reuse it.
+- `rl_labs/gridworld.py` — the shared gridworld environment and its dense transition tensors.
+- `rl_labs/algorithms.py` — shared `Result` type and Bellman helpers.
+- `rl_labs/plotting.py` — Plotly visualizations (value/policy heatmaps, convergence, runtime, MC and TD learning curves, TD prediction curves).
+- `notebooks/dynamic_programming.py` — the source for the VI, PI, and TPI lab.
+- `notebooks/monte_carlo.py` — the source for the MC Basic, Exploring Starts, and ε-Greedy lab.
+- `notebooks/temporal_difference.py` — the source for the TD(0), Sarsa, n-step Sarsa, and Q-learning lab.
+- `notebooks/*.ipynb` — generated notebooks (ignored by git; do not edit by hand).
+
+Each notebook adds the repository's `labs/` directory to `sys.path`, so `rl_labs` is importable whether the kernel starts in `notebooks/`, in `labs/`, or at the repository root. The shared package is intentionally separate so future labs (for example function-approximation methods) can reuse it.
 
 ## Lab contents
 

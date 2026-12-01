@@ -21,11 +21,11 @@
 # 2. **MC Exploring Starts** — reuse every suffix of an episode and improve the policy at every step.
 # 3. **MC ε-Greedy** — replace exploring starts with a stochastic behavior policy.
 #
-# The reusable code lives in separate Python files:
+# The reusable code lives in the `rl_labs` package:
 #
-# - `gridworld.py` defines the stochastic gridworld environment and its transition tensors.
-# - `algorithms.py` contains the shared action-value and policy helpers.
-# - `plotting.py` contains the Plotly visualizations.
+# - `rl_labs/gridworld.py` defines the stochastic gridworld environment and its transition tensors.
+# - `rl_labs/algorithms.py` contains the shared action-value and policy helpers.
+# - `rl_labs/plotting.py` contains the Plotly visualizations.
 #
 # The mathematical notation follows the Monte Carlo notes: $q_{\pi_k}(s,a)$ is the action value under the current policy, $\hat q_k(s,a)$ is its sample estimate, and $N(s,a)$ counts how many returns have been observed for a pair.
 #
@@ -44,15 +44,15 @@ import plotly.io as pio
 import torch
 from IPython.display import Markdown, display
 
-# Allow imports whether the kernel starts in labs/ or in the repository root.
-for candidate in (Path.cwd(), Path.cwd() / "labs"):
-    if (candidate / "gridworld.py").exists():
+# Allow imports whether the kernel starts in notebooks/, labs/, or the repository root.
+for candidate in (Path.cwd(), Path.cwd().parent, Path.cwd() / "labs"):
+    if (candidate / "rl_labs").exists():
         sys.path.insert(0, str(candidate))
         break
 
-from algorithms import optimal_action_fraction, q_values
-from gridworld import ACTIONS, ACTION_ARROWS, GridWorld
-from plotting import plot_epsilon_sweep, plot_mc_learning, plot_value_policy
+from rl_labs.algorithms import optimal_action_fraction, q_values
+from rl_labs.gridworld import ACTIONS, ACTION_ARROWS, GridWorld
+from rl_labs.plotting import plot_epsilon_sweep, plot_mc_learning, plot_value_policy
 
 pio.renderers.default = "plotly_mimetype"
 torch.set_default_dtype(torch.float64)

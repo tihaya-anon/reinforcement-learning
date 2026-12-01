@@ -22,11 +22,11 @@
 # 3. **n-step Sarsa** — a family that interpolates between one-step Sarsa and Monte Carlo.
 # 4. **Q-learning** — off-policy TD control that learns optimal action values directly.
 #
-# The reusable code lives in separate Python files:
+# The reusable code lives in the `rl_labs` package:
 #
-# - `gridworld.py` defines the stochastic gridworld environment and its transition tensors.
-# - `algorithms.py` contains shared action-value and policy helpers.
-# - `plotting.py` contains the Plotly visualizations.
+# - `rl_labs/gridworld.py` defines the stochastic gridworld environment and its transition tensors.
+# - `rl_labs/algorithms.py` contains shared action-value and policy helpers.
+# - `rl_labs/plotting.py` contains the Plotly visualizations.
 #
 # The mathematical notation follows the TD notes. For a fixed policy $\pi$, $v_\pi(s)$ is the state value and $q_\pi(s,a)$ is the action value. The TD estimate at time $t$ is written $V_t(s)$ or $Q_t(s,a)$, and the TD error is $\delta_t = \text{target} - \text{estimate}$.
 #
@@ -45,15 +45,15 @@ import plotly.io as pio
 import torch
 from IPython.display import Markdown, display
 
-# Allow imports whether the kernel starts in labs/ or in the repository root.
-for candidate in (Path.cwd(), Path.cwd() / "labs"):
-    if (candidate / "gridworld.py").exists():
+# Allow imports whether the kernel starts in notebooks/, labs/, or the repository root.
+for candidate in (Path.cwd(), Path.cwd().parent, Path.cwd() / "labs"):
+    if (candidate / "rl_labs").exists():
         sys.path.insert(0, str(candidate))
         break
 
-from algorithms import optimal_action_fraction, q_values
-from gridworld import ACTIONS, ACTION_ARROWS, GridWorld
-from plotting import plot_mc_learning, plot_td_prediction, plot_value_policy
+from rl_labs.algorithms import optimal_action_fraction, q_values
+from rl_labs.gridworld import ACTIONS, ACTION_ARROWS, GridWorld
+from rl_labs.plotting import plot_mc_learning, plot_td_prediction, plot_value_policy
 
 pio.renderers.default = "plotly_mimetype"
 torch.set_default_dtype(torch.float64)

@@ -1,6 +1,6 @@
-"""Shared result types and Bellman helpers for the planning lab.
+"""Shared result types and Bellman helpers for the tabular RL labs.
 
-The iteration algorithms themselves live in the notebook. Policy evaluation is
+The iteration algorithms themselves live in the notebooks. Policy evaluation is
 iterative too: this keeps value iteration, policy iteration, and truncated
 policy iteration structurally identical.
 """
@@ -13,7 +13,7 @@ from typing import Optional
 import numpy as np
 import torch
 
-from gridworld import GridWorld
+from .gridworld import GridWorld
 
 
 @dataclass

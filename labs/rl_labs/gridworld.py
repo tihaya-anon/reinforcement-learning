@@ -1,4 +1,4 @@
-"""A small stochastic gridworld MDP used by the planning lab.
+"""A small stochastic gridworld MDP used by the tabular RL labs.
 
 The environment model is exposed as dense tensors:
 

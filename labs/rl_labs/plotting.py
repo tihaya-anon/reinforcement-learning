@@ -12,8 +12,8 @@ import plotly.io as pio
 import torch
 from plotly.subplots import make_subplots
 
-from algorithms import Result, outer_value_errors, value_errors
-from gridworld import ACTION_ARROWS, GridWorld
+from .algorithms import Result, outer_value_errors, value_errors
+from .gridworld import ACTION_ARROWS, GridWorld
 
 pio.renderers.default = "plotly_mimetype"
 
