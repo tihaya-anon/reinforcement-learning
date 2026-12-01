@@ -9,7 +9,7 @@
   #text(size: 24pt, weight: "bold")[Reinforcement Learning Notes]
   #v(1em)
   #text(size: 12pt)[
-    Tabular methods: from Bellman equations to temporal-difference learning
+    From Bellman equations to deep Q-learning
   ]
 ]
 
@@ -23,6 +23,7 @@
 #include "chapters/monte-carlo-method.typ"
 #include "chapters/robbins-monro-algorithm.typ"
 #include "chapters/temporal-difference-learning.typ"
+#include "chapters/deep-q-learning.typ"
 
 #pagebreak()
 #include "chapters/appendix.typ"

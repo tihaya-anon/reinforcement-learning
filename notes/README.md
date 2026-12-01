@@ -17,6 +17,7 @@ notes/
     ├── monte-carlo-method.typ
     ├── robbins-monro-algorithm.typ
     ├── temporal-difference-learning.typ
+    ├── deep-q-learning.typ
     └── appendix.typ
 ```
 
