@@ -43,6 +43,8 @@ Now the gradient is straightforward:
 $
   nabla_w J(w) = -2 EE[(R + gamma max_(a') q_(w_T) (S', a') - q_w (S, A)) nabla_w q_w (S, A)].
 $
+Training the two networks relies on two important techniques.
+
 == Main Update and Target Update
 
 === Main Update
@@ -66,5 +68,9 @@ The target network is then used to form the targets in later updates.
 == Experience Replay
 
 - Collect experience samples by interacting with the environment using a behavior policy (for example, an $epsilon$-greedy policy based on the main network).
-- Store the transitions in a replay buffer $cal(B) := {(s, a, r, s')}$.
-- At each training step of the main network, draw a mini-batch uniformly at random from the replay buffer. This sampling procedure is called *experience replay*.
+- Store the transitions in a replay buffer
+  $
+    cal(B) := {(s, a, r, s')}.
+  $
+- At each training step of the main network, draw a mini-batch uniformly at random from the replay buffer.
+- This uniform sampling procedure is called *experience replay*.

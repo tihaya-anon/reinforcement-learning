@@ -7,10 +7,6 @@
 #align(center)[
   #v(4cm)
   #text(size: 24pt, weight: "bold")[Reinforcement Learning Notes]
-  #v(1em)
-  #text(size: 12pt)[
-    From Bellman equations to deep Q-learning
-  ]
 ]
 
 #pagebreak()
