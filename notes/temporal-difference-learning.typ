@@ -1,6 +1,6 @@
 #import "config.typ": conf
 #import "colors.typ": key, warm
-#import "shortcuts.typ": given, stateValue
+#import "shortcuts.typ": actionValue, given, procedure, stateValue
 
 #show: conf
 
@@ -19,11 +19,10 @@ $
 $ <eq:td-state-value>
 Now expand $EE[G_(t+1) given S_t = s]$ using the law of total expectation:
 $
-  EE[G_(t+1) given S_t = s]
-  & = sum_(s') EE[G_(t+1) given S_t = s, S_(t+1) = s'] p(s' given s) \
-  & = sum_(s') EE[G_(t+1) given S_(t+1) = s'] p(s' given s) \
-  & = sum_(s') stateValue(s') p(s' given s) \
-  & = EE[stateValue(S_(t+1)) given S_t = s].
+  EE[G_(t+1) given S_t = s] & = sum_(s') EE[G_(t+1) given S_t = s, S_(t+1) = s'] p(s' given s) \
+                            & = sum_(s') EE[G_(t+1) given S_(t+1) = s'] p(s' given s) \
+                            & = sum_(s') stateValue(s') p(s' given s) \
+                            & = EE[stateValue(S_(t+1)) given S_t = s].
 $ <eq:td-expand-next-value>
 Substituting @eq:td-expand-next-value into @eq:td-state-value gives
 $
@@ -48,10 +47,9 @@ $
 $ <eq:td-root>
 Since only samples $r$ and $s'$ of $R$ and $S'$ are available, the noisy observation of $g(v(s))$ is
 $
-  tilde(g)(v(s))
-  & = v(s) - [r + gamma stateValue(s')] \
-  & = underbrace(v(s) - EE[R + gamma stateValue(S') given S = s], g(v(s)))
-    + underbrace(EE[R + gamma stateValue(S') given S = s] - [r + gamma stateValue(s')], warm(eta)).
+  tilde(g)(v(s)) & = v(s) - [r + gamma stateValue(s')] \
+                 & = underbrace(v(s) - EE[R + gamma stateValue(S') given S = s], g(v(s)))
+                   + underbrace(EE[R + gamma stateValue(S') given S = s] - [r + gamma stateValue(s')], warm(eta)).
 $ <eq:td-noisy-g>
 Therefore, the RM update for @eq:td-root is
 $
@@ -93,9 +91,8 @@ $ <eq:td-update-labeled>
 
 The target $macron(v)_t$ plays the role of a one-step lookahead estimate. To see how the update moves $v_t (s_t)$ toward it, subtract $macron(v)_t$ from both sides of @eq:td-update:
 $
-  v_(t+1) (s_t) - macron(v)_t
-  & = v_t (s_t) - macron(v)_t - alpha_t (s_t) [v_t (s_t) - macron(v)_t] \
-  & = [1 - alpha_t (s_t)] [v_t (s_t) - macron(v)_t].
+  v_(t+1) (s_t) - macron(v)_t & = v_t (s_t) - macron(v)_t - alpha_t (s_t) [v_t (s_t) - macron(v)_t] \
+                              & = [1 - alpha_t (s_t)] [v_t (s_t) - macron(v)_t].
 $
 Taking absolute values,
 $
@@ -131,3 +128,105 @@ $
   = key(0).
 $
 Hence, if $v_t = v_pi$, then $delta_t$ has mean zero: the TD error is an unbiased sample of the Bellman error. This is why TD updates can drive the estimate toward the true value.
+
+== TD Learning for Action Values
+Recall the action value under policy $pi$:
+$
+  actionValue(s, a) = EE[G_t given S_t = s, A_t = a] = EE[R_(t+1) + gamma G_(t+1) given S_t = s, A_t = a], quad s in cal(S), a in cal(A)(s).
+$ <eq:td-action-value>
+As we did for state values, expand $EE[G_(t+1) given S_t = s, A_t = a]$ using the law of total expectation over the next state–action pair:
+$
+  EE[G_(t+1) given S_t = s, A_t = a]
+  & = sum_(s') sum_(a') EE[G_(t+1) given S_t = s, S_(t+1) = s', A_t = a, A_(t+1) = a'] p(s', a' given s, a) \
+  & = sum_(s') sum_(a') EE[G_(t+1) given S_(t+1) = s', A_(t+1) = a'] p(s', a' given s, a) \
+  & = sum_(s') sum_(a') actionValue(s', a') p(s', a' given s, a),
+$ <eq:td-expand-next-action-value>
+where the second equality uses the Markov property: once the next state–action pair is fixed, the future return no longer depends on the earlier state $s$ and action $a$.
+
+It remains to factor the joint probability $p(s', a' given s, a)$. By the chain rule,
+$
+  p(s', a' given s, a) = p(s' given s, a) p(a' given s', s, a).
+$
+Conditioned on the next state $S_(t+1) = s'$, the next action $A_(t+1)$ is drawn from the policy and does not depend on the earlier state $s$ or action $a$, so
+$
+  p(a' given s', s, a) = p(a' given s') = pi(a' given s').
+$
+Hence
+$
+  p(s', a' given s, a) = p(s' given s, a) pi(a' given s').
+$ <eq:td-action-transition-factorization>
+Substituting @eq:td-action-transition-factorization into @eq:td-expand-next-action-value gives
+$
+  EE[G_(t+1) given S_t = s, A_t = a] & = sum_(s') sum_(a') actionValue(s', a') p(s' given s, a) pi(a' given s') \
+                                     & = sum_(s') p(s' given s, a) sum_(a') pi(a' given s') actionValue(s', a') \
+                                     & = EE[actionValue(S_(t+1), A_(t+1)) given S_t = s, A_t = a].
+$ <eq:td-action-expanded>
+Substituting @eq:td-action-expanded into @eq:td-action-value gives
+$
+  actionValue(s, a) = EE[R_(t+1) + gamma actionValue(S_(t+1), A_(t+1)) given S_t = s, A_t = a], quad s in cal(S), a in cal(A)(s).
+$ <eq:bellman-expectation-action>
+Equation @eq:bellman-expectation-action is the #warm("Bellman expectation equation") for action values.
+
+To remove the time index, write $S, A$ for the current state–action pair, $R$ for the next reward, and $S', A'$ for the next state–action pair. Then
+$
+  actionValue(s, a) = EE[R + gamma actionValue(S', A') given S = s, A = a], quad s in cal(S), a in cal(A)(s).
+$ <eq:bellman-expectation-action-ss>
+Comparing @eq:bellman-expectation-action-ss with @eq:bellman-expectation-ss, and applying the same Robbins–Monro argument that led to @eq:td-update, we obtain the TD update for action values:
+$
+  key(q_(t+1) (s_t, a_t))
+  = key(q_t (s_t, a_t)) - alpha_t (s_t, a_t) [q_t (s_t, a_t) - [r_(t+1) + gamma q_t (s_(t+1), a_(t+1))]].
+$ <eq:td-update-action>
+This gives an iterative way to estimate action values. Recall that policy iteration and Monte Carlo (MC) control both alternate policy evaluation and policy improvement; in their action-value forms, the evaluation step estimates $q_pi$. If we take an MC control procedure and replace its policy-evaluation step by @eq:td-update-action, we obtain the following episode-based procedure.
+
+#procedure(title: "Episode-Based MC-Style Control with TD Updates")[
+  + *Initialization.* Initialize $q(s, a)$ arbitrarily for all $(s, a)$, and let $pi$ be $epsilon$-greedy with respect to $q$.
+  + *For each episode:*
+    - Generate an episode from the environment's initial state by following the current policy $pi$:
+      $
+        s_0, a_0, r_1, s_1, a_1, r_2, dots, s_(T-1), a_(T-1), r_T,
+      $
+      where $s_T$ is terminal and $q(s_T, a) = 0$ for all $a$.
+    - For $t = 0, 1, dots, T-1$:
+      - *Policy evaluation.* Update $q(s_t, a_t)$:
+        $
+          q(s_t, a_t) arrow.l q(s_t, a_t)
+          - alpha [q(s_t, a_t) - [r_(t+1) + gamma q(s_(t+1), a_(t+1))]].
+        $
+      - *Policy improvement.* Update the policy at the visited state:
+        $
+          pi(a given s_t) = cases(
+            1 - (abs(cal(A)(s_t)) - 1)/abs(cal(A)(s_t)) epsilon quad & a = a^*(s_t),
+            1/abs(cal(A)(s_t)) epsilon quad & a eq.not a^*(s_t)
+          ), quad a^*(s_t) = arg max_a q(s_t, a).
+        $
+  + *Repeat.* Begin the next episode with the updated policy.
+  + *Termination.* Stop when the policy no longer changes, or when the action-value estimates stabilize.
+]
+
+This is *not* the online TD procedure; it still waits for the episode to finish, so it inherits MC's main drawback. In MC control, the policy is updated only after an episode has finished, because MC estimates the action value as
+$
+  actionValue(s, a) = EE[G_t given S_t = s, A_t = a] approx 1/N sum_(i=1)^N g^((i))(s, a),
+$
+where each $g^((i))(s, a)$ must be a return generated by the same policy. A TD update for action values, by contrast, needs only the tuple $(s_t, a_t, r_(t+1), s_(t+1), a_(t+1))$. (This TD algorithm for action values is called *Sarsa*, after the values it uses.) At time $t$ we have $s_t$ and $a_t$; interacting with the environment gives $r_(t+1)$ and $s_(t+1)$; querying the policy gives $a_(t+1)$ from $pi(a given s_(t+1))$. The policy is therefore used only once per time step, and it can be improved immediately afterward. In MC control, by contrast, we must wait until the episode finishes.
+
+#procedure(title: "Sarsa (Online TD Control)")[
+  + *Initialization.* Initialize $q(s, a)$ arbitrarily for all $(s, a)$, and let $pi$ be $epsilon$-greedy with respect to $q$.
+  + *For each episode:*
+    - Observe the initial state $s_0$, and choose $a_0$ from $pi(a given s_0)$.
+    - Repeat for $t = 0, 1, 2, dots$ until $s_t$ is terminal:
+      - Take action $a_t$; the environment returns $r_(t+1)$ and $s_(t+1)$.
+      - Choose $a_(t+1)$ from $pi(a given s_(t+1))$ (with $q(s_(t+1), a) = 0$ for all $a$ if $s_(t+1)$ is terminal).
+      - *Policy evaluation.* Update $q(s_t, a_t)$:
+        $
+          q(s_t, a_t) arrow.l q(s_t, a_t)
+          - alpha [q(s_t, a_t) - [r_(t+1) + gamma q(s_(t+1), a_(t+1))]].
+        $
+      - *Policy improvement.* Update the policy at $s_t$:
+        $
+          pi(a given s_t) = cases(
+            1 - (abs(cal(A)(s_t)) - 1)/abs(cal(A)(s_t)) epsilon quad & a = a^*(s_t),
+            1/abs(cal(A)(s_t)) epsilon quad & a eq.not a^*(s_t)
+          ), quad a^*(s_t) = arg max_a q(s_t, a).
+        $
+      - Set $s_t arrow.l s_(t+1)$ and $a_t arrow.l a_(t+1)$.
+]

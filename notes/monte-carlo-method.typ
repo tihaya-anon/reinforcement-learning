@@ -1,6 +1,6 @@
 #import "config.typ": conf
 #import "colors.typ": key, warm
-#import "shortcuts.typ": actionValue, given, longArrow, procedure, var
+#import "shortcuts.typ": actionValue, given, longArrow, procedure, remark, var
 
 #show: conf
 
@@ -19,7 +19,12 @@ $
   EE[macron(x)] & = EE[X], \
   var[macron(x)] & = 1/N var[X].
 $ <eq:lln>
-Thus $macron(x)$ is an unbiased estimator of $EE[X]$, and its variance tends to zero as $N -> infinity$. This is why expectations can be estimated by averaging samples.
+Thus $macron(x)$ is an unbiased estimator of $EE[X]$, and its variance tends to zero as $N -> infinity$. Moreover, by the law of large numbers,
+$
+  EE[X] & approx 1/N sum_(j=1)^N x_j, \
+  EE[X] & = lim_(N arrow infinity) 1/N sum_(j=1)^N x_j quad "almost surely."
+$
+This is why expectations can be estimated by averaging samples.
 
 == MC Basic
 
@@ -30,7 +35,7 @@ MC Basic is the simplest Monte Carlo algorithm. It follows the policy iteration 
 The policy improvement step is
 $
   pi_(k+1)(s) & = arg max_pi sum_a pi(a given s) [sum_r p(r given s, a) r + gamma sum_(s') p(s' given s, a) v_(pi_k)(s')] \
-               & = arg max_pi sum_a pi(a given s) key(actionValue(s, a, policy: pi_k)), quad s in cal(S).
+              & = arg max_pi sum_a pi(a given s) key(actionValue(s, a, policy: pi_k)), quad s in cal(S).
 $ <eq:mc-pim>
 The key quantity is therefore $key(actionValue(s, a, policy: pi_k))$.
 
@@ -116,6 +121,10 @@ Using only the first occurrence of each pair in an episode gives the *first-visi
 The policy is updated at every *step*. The procedure above is the every-visit version; updating only the first occurrence of each pair gives the first-visit version.
 
 The name *exploring starts* refers to the assumption that every state–action pair can be used as a starting point, so that all pairs are visited often enough.
+
+#remark("Policy Update Frequency")[
+  MC Basic updates the policy once per *episode*, whereas MC Exploring Starts updates it at every *step*. The latter still has to wait for an episode to finish; it merely makes better use of the state–action pairs (experiences) collected within that episode.
+]
 
 == MC $epsilon$-Greedy
 
