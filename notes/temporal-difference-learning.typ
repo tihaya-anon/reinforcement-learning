@@ -335,31 +335,31 @@ The relationship between them defines the two modes:
 === Comparing $n$-Step Sarsa and Q-learning
 $n$-step Sarsa needs the trajectory $(s_t, a_t, r_(t+1), s_(t+1), a_(t+1), dots, r_(t+n), s_(t+n), a_(t+n))$. Its target uses the actions actually taken by the behavior policy, so the behavior and target policies coincide: $n$-step Sarsa is on-policy.
 
-Q-learning needs only $(s_t, a_t, r_(t+1), s_(t+1))$. It does not use the next action $a_(t+1)$; instead, the target takes a maximum over next actions, which corresponds to a greedy target policy. The behavior policy can therefore differ from the target policy: Q-learning is off-policy.
+Q-learning needs only $(s_t, a_t, r_(t+1), s_(t+1))$. Its update does not use the next action $a_(t+1)$; it takes a maximum over next actions instead. In the off-policy version, this maximum corresponds to a greedy target policy, so the behavior policy can differ from the target policy: Q-learning is off-policy.
 
 == Implementation of Q-learning
-Q-learning is off-policy in general because its target policy is greedy. It can still be run in an on-policy way by choosing the greedy target policy as the behavior policy; more commonly, a separate exploratory behavior policy is used. We first give the on-policy special case.
+Since Q-learning is off-policy, it can be implemented in either an on-policy or an off-policy fashion. In the on-policy version, the behavior policy is the same as the target policy, which is the current $epsilon$-greedy policy. In the off-policy version, a separate behavior policy generates experience while the target policy is greedy. We first give the on-policy version.
 
-#procedure(title: "Q-learning (on-policy special case)")[
-  + *Initialization.* Initialize $q(s, a)$ arbitrarily for all $(s, a)$.
+#procedure(title: "Q-learning (on-policy version)")[
+  + *Initialization.* Initialize $q(s, a)$ arbitrarily for all $(s, a)$, and let $pi$ be $epsilon$-greedy with respect to $q$.
   + *For each episode:*
-    - Observe the initial state $s_0$, and choose $a_0 = arg max_a q(s_0, a)$.
+    - Observe the initial state $s_0$, and choose $a_0$ from $pi(a given s_0)$.
     - Repeat for $t = 0, 1, 2, dots$ until $s_t$ is terminal:
       - Take action $a_t$; the environment returns $r_(t+1)$ and $s_(t+1)$.
       - *Policy evaluation.* Update $q(s_t, a_t)$:
         $
           q(s_t, a_t) arrow.l q(s_t, a_t) - alpha_t (s_t, a_t) [q(s_t, a_t) - [r_(t+1) + gamma max_(a' in cal(A)(s_(t+1))) q(s_(t+1), a')]].
         $
-      - *Policy improvement.* Make the policy greedy at $s_t$:
+      - *Policy improvement.* Update the $epsilon$-greedy policy at $s_t$:
         $
           pi(a given s_t) = cases(
-            1 quad & a = a^*(s_t),
-            0 quad & a eq.not a^*(s_t)
+            1 - (abs(cal(A)(s_t)) - 1)/abs(cal(A)(s_t)) epsilon quad & a = a^*(s_t),
+            1/abs(cal(A)(s_t)) epsilon quad & a eq.not a^*(s_t)
           ), quad a^*(s_t) = arg max_a q(s_t, a).
         $
-      - Choose $a_(t+1) = arg max_a q(s_(t+1), a)$, and set $s_t arrow.l s_(t+1)$, $a_t arrow.l a_(t+1)$.
+      - Choose $a_(t+1)$ from $pi(a given s_(t+1))$, and set $s_t arrow.l s_(t+1)$, $a_t arrow.l a_(t+1)$.
 ]
-Here the behavior policy is the greedy target policy itself, so behavior and target coincide. A greedy behavior policy may fail to visit some state–action pairs, however; exploration must be handled separately.
+Here the behavior policy is the same as the target policy, which is the current $epsilon$-greedy policy. The $epsilon$-greedy policy maintains exploration.
 
 #procedure(title: "Q-learning (off-policy)")[
   + *Initialization.* Initialize $q(s, a)$ arbitrarily for all $(s, a)$, and choose a behavior policy $pi_b$ (for example, $epsilon$-greedy with respect to $q$).
