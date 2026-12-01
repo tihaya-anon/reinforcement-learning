@@ -281,3 +281,130 @@ Thus $n$-step Sarsa needs the tuple $(s_t, a_t, r_(t+1), s_(t+1), a_(t+1), dots,
     [*Higher variance, unbiased:* The MC target is the full return $R_(t+1) + gamma R_(t+2) + gamma^2 R_(t+3) + dots$, a sum of many random rewards. It is unbiased for $actionValue(s_t, a_t)$, but its variance can be large. For an episode of length $L$, there are already $abs(cal(A))^L$ possible action sequences.],
   )
 ]
+
+== TD Learning for Optimal Action Values: Q-learning
+Sarsa only estimates the #key("action values of a given policy"). It must therefore be combined with policy improvement to find optimal policies. By contrast, Q-learning directly estimates #key("optimal action values"), from which an optimal policy can be obtained.
+
+TD learning solves equations iteratively. The algorithms above solve the #warm("Bellman expectation equation") (BE), for either state values or action values. Since TD learning can solve equations, why not apply it directly to the #warm("Bellman optimality equation") (BOE)? Doing so gives Q-learning.
+
+=== A New Expression of the BOE
+Recall the elementwise form of the BOE:
+$
+  v(s) = max_pi sum_a pi(a given s) [ sum_r p(r given s, a) r + gamma sum_(s') p(s' given s, a) v(s') ].
+$ <eq:qlearning-boe-v>
+Since the maximizing policy is greedy, the maximum over $pi$ reduces to a maximum over actions:
+$
+  v(s) = max_(a in cal(A)(s)) [ sum_r p(r given s, a) r + gamma sum_(s') p(s' given s, a) v(s') ].
+$ <eq:qlearning-boe-greedy>
+For the optimal values, $v(s) = max_(a in cal(A)(s)) q(s, a)$. Substituting this relation into both sides gives
+$
+  max_(a in cal(A)(s)) q(s, a)
+  = max_(a in cal(A)(s)) [ sum_r p(r given s, a) r + gamma sum_(s') p(s' given s, a) max_(a' in cal(A)(s')) q(s', a') ].
+$ <eq:qlearning-boe-max>
+The optimal action value itself satisfies
+$
+  q(s, a)
+  & = sum_r p(r given s, a) r + gamma sum_(s') p(s' given s, a) v(s') \
+  & = sum_r p(r given s, a) r + gamma sum_(s') p(s' given s, a) max_(a' in cal(A)(s')) q(s', a').
+$ <eq:qlearning-boe-q>
+In expectation form,
+$
+  key(q(s, a)) = EE[R_(t+1) + gamma max_(a' in cal(A)(S_(t+1))) q(S_(t+1), a') given S_t = s, A_t = a].
+$ <eq:qlearning-boe-expectation>
+Equation @eq:qlearning-boe-expectation is the BOE expressed in terms of action values.
+
+=== Applying the TD Update
+As before, we apply the TD update to @eq:qlearning-boe-expectation:
+$
+  q_(t+1) (s_t, a_t)
+  = q_t (s_t, a_t) - alpha_t (s_t, a_t) [q_t (s_t, a_t) - [r_(t+1) + gamma max_(a' in cal(A)(s_(t+1))) q_t (s_(t+1), a')]].
+$ <eq:qlearning-update>
+The update needs only $(s_t, a_t, r_(t+1), s_(t+1))$; it no longer needs $a_(t+1)$ from $pi(a given s_(t+1))$. This difference is important, so let us pause and examine it.
+
+== On-policy vs Off-policy
+Before studying Q-learning further, we introduce two important concepts: #key("on-policy learning") and #key("off-policy learning").
+
+A TD learning task involves two policies:
+- The #key("behavior policy") generates experience samples.
+- The #key("target policy") is the policy being learned or improved.
+
+The relationship between them defines the two modes:
+- #key("On-policy"): the behavior policy and the target policy are the same.
+- #key("Off-policy"): they are different.
+
+=== Comparing $n$-Step Sarsa and Q-learning
+$n$-step Sarsa needs the trajectory $(s_t, a_t, r_(t+1), s_(t+1), a_(t+1), dots, r_(t+n), s_(t+n), a_(t+n))$. Its target uses the actions actually taken by the behavior policy, so the behavior and target policies coincide: $n$-step Sarsa is on-policy.
+
+Q-learning needs only $(s_t, a_t, r_(t+1), s_(t+1))$. It does not use the next action $a_(t+1)$; instead, the target takes a maximum over next actions, which corresponds to a greedy target policy. The behavior policy can therefore differ from the target policy: Q-learning is off-policy.
+
+== Implementation of Q-learning
+Q-learning is off-policy in general because its target policy is greedy. It can still be run in an on-policy way by choosing the greedy target policy as the behavior policy; more commonly, a separate exploratory behavior policy is used. We first give the on-policy special case.
+
+#procedure(title: "Q-learning (on-policy special case)")[
+  + *Initialization.* Initialize $q(s, a)$ arbitrarily for all $(s, a)$.
+  + *For each episode:*
+    - Observe the initial state $s_0$, and choose $a_0 = arg max_a q(s_0, a)$.
+    - Repeat for $t = 0, 1, 2, dots$ until $s_t$ is terminal:
+      - Take action $a_t$; the environment returns $r_(t+1)$ and $s_(t+1)$.
+      - *Policy evaluation.* Update $q(s_t, a_t)$:
+        $
+          q(s_t, a_t) arrow.l q(s_t, a_t) - alpha_t (s_t, a_t) [q(s_t, a_t) - [r_(t+1) + gamma max_(a' in cal(A)(s_(t+1))) q(s_(t+1), a')]].
+        $
+      - *Policy improvement.* Make the policy greedy at $s_t$:
+        $
+          pi(a given s_t) = cases(
+            1 quad & a = a^*(s_t),
+            0 quad & a eq.not a^*(s_t)
+          ), quad a^*(s_t) = arg max_a q(s_t, a).
+        $
+      - Choose $a_(t+1) = arg max_a q(s_(t+1), a)$, and set $s_t arrow.l s_(t+1)$, $a_t arrow.l a_(t+1)$.
+]
+Here the behavior policy is the greedy target policy itself, so behavior and target coincide. A greedy behavior policy may fail to visit some state–action pairs, however; exploration must be handled separately.
+
+#procedure(title: "Q-learning (off-policy)")[
+  + *Initialization.* Initialize $q(s, a)$ arbitrarily for all $(s, a)$, and choose a behavior policy $pi_b$ (for example, $epsilon$-greedy with respect to $q$).
+  + *For each episode:*
+    - Observe the initial state $s_0$, and choose $a_0$ from $pi_b (a given s_0)$.
+    - Repeat for $t = 0, 1, 2, dots$ until $s_t$ is terminal:
+      - Take action $a_t$; the environment returns $r_(t+1)$ and $s_(t+1)$.
+      - *Policy evaluation.* Update $q(s_t, a_t)$:
+        $
+          q(s_t, a_t) arrow.l q(s_t, a_t) - alpha_t (s_t, a_t) [q(s_t, a_t) - [r_(t+1) + gamma max_(a' in cal(A)(s_(t+1))) q(s_(t+1), a')]].
+        $
+      - *Policy improvement.* Update the target policy at $s_t$:
+        $
+          warm(pi_T) (a given s_t) = cases(
+            1 quad & a = a^*(s_t),
+            0 quad & a eq.not a^*(s_t)
+          ), quad a^*(s_t) = arg max_a q(s_t, a).
+        $
+      - Choose $a_(t+1)$ from $pi_b (a given s_(t+1))$, and set $s_t arrow.l s_(t+1)$, $a_t arrow.l a_(t+1)$.
+]
+Here $pi_b$ is the behavior policy and $pi_T$ is the target policy. Since they can differ, the algorithm is off-policy. In practice $pi_b$ is often $epsilon$-greedy, so it keeps exploring while $pi_T$ remains greedy.
+
+== A Unified Point of View
+For all of these algorithms, we start from the equation they aim to solve and then write the TD update for its root. The table below summarizes the comparison.
+
+#block(breakable: false)[
+  #set par(justify: false)
+  #table(
+    columns: (auto, 1fr, 2fr),
+    table.header([*Algorithm*], [*TD target*], [*Equation to solve*]),
+    // Row
+    [Sarsa],
+    [$r_(t+1) + gamma q_t (s_(t+1), a_(t+1))$],
+    [BE: $actionValue(s, a) = EE[R_(t+1) + gamma actionValue(S_(t+1), A_(t+1)) given S_t = s, A_t = a]$],
+    // Row
+    [$n$-step Sarsa],
+    [$r_(t+1) + gamma r_(t+2) + dots + gamma^(n-1) r_(t+n) + gamma^n q_t (s_(t+n), a_(t+n))$],
+    [BE: $actionValue(s, a) = EE[R_(t+1) + gamma R_(t+2) + dots + gamma^(n-1) R_(t+n) + gamma^n actionValue(S_(t+n), A_(t+n)) given S_t = s, A_t = a]$],
+    // Row
+    [Monte Carlo],
+    [$r_(t+1) + gamma r_(t+2) + dots$],
+    [BE: $actionValue(s, a) = EE[R_(t+1) + gamma R_(t+2) + dots given S_t = s, A_t = a]$],
+    // Row
+    [Q-learning],
+    [$r_(t+1) + gamma max_(a') q_t (s_(t+1), a')$],
+    [BOE: $q(s, a) = EE[R_(t+1) + gamma max_(a') q(S_(t+1), a') given S_t = s, A_t = a]$],
+  )
+]
