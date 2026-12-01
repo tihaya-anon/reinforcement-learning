@@ -110,23 +110,23 @@ More precisely:
 #table(
   columns: (auto, auto, auto, auto),
   table.header([], [*PI*], [*VI*], [*Comments*]),
-  // Row 1
+  // Row
   $1) text("Policy")$, $pi_0$, "-", [],
-  // Row 2
+  // Row
   $2) text("Value")$, $v_pi_0 = r_pi_0 + gamma P_pi_0 v_pi_0$, $v_0 = v_pi_0$, [],
-  // Row 3
+  // Row
   $3) text("Policy")$,
   $pi_1 = arg max_pi (r_pi + gamma P_pi v_pi_0)$,
   $pi_1 = arg max_pi (r_pi + gamma P_pi v_0)$,
   "The two policies are the same",
-  // Row 4
+  // Row
   $4) text("Value")$,
   $key(v_pi_1 = r_pi_1 + gamma P_pi_1 v_pi_1)$,
   $key(v_1 = r_pi_1 + gamma P_pi_1 v_0)$,
   $v_pi_1 gt.eq v_1 text("since") v_pi_1 gt.eq v_pi_0$,
-  // Row 5
+  // Row
   $5) text("Policy")$, $pi_2 = arg max_pi (r_pi + gamma P_pi v_pi_1)$, $pi_2 = arg max_pi (r_pi + gamma P_pi v_1)$, [],
-  // Row 6
+  // Row
   $dots.v$, $dots.v$, $dots.v$, $dots.v$,
 )
 Initializing with $v_0 = v_pi_0$, VI and PI differ at step $4$. More specifically, consider the step of #key("solving") $key(v_pi_1 = r_pi_1 + gamma P_pi_1 v_pi_1)$:
