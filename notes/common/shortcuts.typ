@@ -19,6 +19,7 @@
 
 // Highlighted aside with a title and a colored left rule.
 #let remark(title, body) = block(
+  breakable: false,
   stroke: (left: 3pt + palette.warm),
   inset: (left: 1em, y: 0.7em),
   above: 1em,
