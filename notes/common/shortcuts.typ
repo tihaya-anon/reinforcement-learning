@@ -43,3 +43,5 @@
   ]
   #body
 ]
+
+#let gradientTheta = $gradient_theta$

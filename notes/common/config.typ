@@ -16,6 +16,7 @@
   set par(justify: true, leading: 0.66em, spacing: 0.9em)
   set heading(numbering: "1.1")
   set math.equation(numbering: "(1)")
+  set math.vec(delim: "[")
 
   show math.equation: set text(font: "STIX Two Math")
 
