@@ -45,3 +45,20 @@
 ]
 
 #let gradientTheta = $gradient_theta$
+
+// Display-math cell for tables: block equation, no number, centered.
+#let mcell(body) = align(center, math.equation(block: true, numbering: none, body))
+
+// Header cell: bold and centered.
+#let hcell(body) = align(center, strong(body))
+
+// Text cell: left-aligned; the table handles vertical centering.
+#let tcell(body) = align(left, body)
+
+// Shared table wrapper: consistent rules, padding, and vertical centering.
+#let note-table(..args) = table(
+  stroke: palette.rule,
+  inset: (x: 0.55em, y: 0.5em),
+  align: horizon,
+  ..args,
+)

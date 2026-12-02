@@ -262,9 +262,12 @@ Thus $n$-step Sarsa needs the tuple $(s_t, a_t, r_(t+1), s_(t+1), a_(t+1), dots,
   == Comparing TD/Sarsa Learning and MC Learning
 
   With $n$-step Sarsa as a bridge, we can compare TD/Sarsa learning and MC learning directly.
-  #table(
+  #note-table(
     columns: (1fr, 1fr),
-    table.header([*TD/Sarsa learning*], [*MC learning*]),
+    table.header(
+      [#hcell[TD/Sarsa learning]],
+      [#hcell[MC learning]],
+    ),
     // Row
     [*Online:* TD learning is online. It can update the state/action values immediately after receiving a reward.],
     [*Offline:* MC learning is offline. It must wait until an episode has been completely collected.],
@@ -385,24 +388,33 @@ For all of these algorithms, we start from the equation they aim to solve and th
 
 #block(breakable: false)[
   #set par(justify: false)
-  #table(
-    columns: (auto, 1fr, 2fr),
-    table.header([*Algorithm*], [*TD target*], [*Equation to solve*]),
-    // Row
-    [Sarsa],
-    [$r_(t+1) + gamma q_t (s_(t+1), a_(t+1))$],
-    [BE: $actionValue(s, a) = EE[R_(t+1) + gamma actionValue(S_(t+1), A_(t+1)) given S_t = s, A_t = a]$],
-    // Row
-    [$n$-step Sarsa],
-    [$r_(t+1) + gamma r_(t+2) + dots + gamma^(n-1) r_(t+n) + gamma^n q_t (s_(t+n), a_(t+n))$],
-    [BE: $actionValue(s, a) = EE[R_(t+1) + gamma R_(t+2) + dots + gamma^(n-1) R_(t+n) + gamma^n actionValue(S_(t+n), A_(t+n)) given S_t = s, A_t = a]$],
-    // Row
-    [Monte Carlo],
-    [$r_(t+1) + gamma r_(t+2) + dots$],
-    [BE: $actionValue(s, a) = EE[R_(t+1) + gamma R_(t+2) + dots given S_t = s, A_t = a]$],
-    // Row
-    [Q-learning],
-    [$r_(t+1) + gamma max_(a') q_t (s_(t+1), a')$],
-    [BOE: $q(s, a) = EE[R_(t+1) + gamma max_(a') q(S_(t+1), a') given S_t = s, A_t = a]$],
-  )
+  #text(size: 9pt)[
+    #note-table(
+      columns: (auto, 1fr, 2fr),
+      table.header(
+        [#hcell[Algorithm]],
+        [#hcell[TD target]],
+        [#hcell[Equation to solve]],
+      ),
+      // Row
+      [Sarsa],
+      [#mcell($r_(t+1) + gamma q_t (s_(t+1), a_(t+1))$)],
+      [#align(center)[BE:] #mcell($actionValue(s, a) = EE[R_(t+1) + gamma actionValue(S_(t+1), A_(t+1)) given S_t = s, A_t = a]$)],
+      // Row
+      [$n$-step Sarsa],
+      [#mcell($r_(t+1) + gamma r_(t+2) + dots \
+        + gamma^(n-1) r_(t+n) + gamma^n q_t (s_(t+n), a_(t+n))$)],
+      [#align(center)[BE:] #mcell($actionValue(s, a) = EE[R_(t+1) + gamma R_(t+2) + dots \
+        + gamma^(n-1) R_(t+n) + gamma^n actionValue(S_(t+n), A_(t+n)) \
+        given S_t = s, A_t = a]$)],
+      // Row
+      [Monte Carlo],
+      [#mcell($r_(t+1) + gamma r_(t+2) + dots$)],
+      [#align(center)[BE:] #mcell($actionValue(s, a) = EE[R_(t+1) + gamma R_(t+2) + dots given S_t = s, A_t = a]$)],
+      // Row
+      [Q-learning],
+      [#mcell($r_(t+1) + gamma max_(a') q_t (s_(t+1), a')$)],
+      [#align(center)[BOE:] #mcell($q(s, a) = EE[R_(t+1) + gamma max_(a') q(S_(t+1), a') given S_t = s, A_t = a]$)],
+    )
+  ]
 ]

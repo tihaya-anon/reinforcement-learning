@@ -79,19 +79,24 @@ $ <eq:pg-r-matrix>
 
 == Comparison and Relation between $macron(v)_pi$ and $macron(r)_pi$
 
-#table(
+#note-table(
   columns: (auto, auto, auto, auto),
-  table.header([*Metric*], [*Expression 1*], [*Expression 2*], [*Expression 3*]),
+  table.header(
+    [#hcell[Metric]],
+    [#hcell[Expression 1]],
+    [#hcell[Expression 2]],
+    [#hcell[Expression 3]],
+  ),
   // Row
-  [$key(macron(v)_pi)$],
-  [$sum_(s in cal(S)) d_pi (s) stateValue(s)$],
-  [$EE_(S tilde.op d_pi) [stateValue(S)]$],
-  [$lim_(n arrow infinity) EE[sum_(t=0)^n gamma^t R_(t+1)]$],
+  [#mcell($key(macron(v)_pi)$)],
+  [#mcell($sum_(s in cal(S)) d_pi (s) stateValue(s)$)],
+  [#mcell($EE_(S tilde.op d_pi) [stateValue(S)]$)],
+  [#mcell($lim_(n arrow infinity) EE[sum_(t=0)^n gamma^t R_(t+1)]$)],
   // Row
-  [$key(macron(r)_pi)$],
-  [$sum_(s in cal(S)) d_pi (s) r_pi (s)$],
-  [$EE_(S tilde.op d_pi) [r_pi (S)]$],
-  [$lim_(n arrow infinity) 1/n EE[sum_(t=0)^n R_(t+1)]$],
+  [#mcell($key(macron(r)_pi)$)],
+  [#mcell($sum_(s in cal(S)) d_pi (s) r_pi (s)$)],
+  [#mcell($EE_(S tilde.op d_pi) [r_pi (S)]$)],
+  [#mcell($lim_(n arrow infinity) 1/n EE[sum_(t=0)^n R_(t+1)]$)],
 )
 
 #remark("Remarks")[

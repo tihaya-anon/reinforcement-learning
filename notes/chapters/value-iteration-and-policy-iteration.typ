@@ -105,28 +105,47 @@ $
   text("VI")&: &v_0 &longArrow("PIM") &pi'_1 &longArrow("VU") &v_1 &longArrow("PIM") &pi'_2 &longArrow("VU") &v_2 &longArrow("PIM") dots
 $
 More precisely:
-#table(
-  columns: (auto, auto, auto, auto),
-  table.header([], [*PI*], [*VI*], [*Comments*]),
-  // Row
-  $1) text("Policy")$, $pi_0$, "-", [],
-  // Row
-  $2) text("Value")$, $v_pi_0 = r_pi_0 + gamma P_pi_0 v_pi_0$, $v_0 = v_pi_0$, [],
-  // Row
-  $3) text("Policy")$,
-  $pi_1 = arg max_pi (r_pi + gamma P_pi v_pi_0)$,
-  $pi_1 = arg max_pi (r_pi + gamma P_pi v_0)$,
-  "The two policies are the same",
-  // Row
-  $4) text("Value")$,
-  $key(v_pi_1 = r_pi_1 + gamma P_pi_1 v_pi_1)$,
-  $key(v_1 = r_pi_1 + gamma P_pi_1 v_0)$,
-  $v_pi_1 gt.eq v_1 text("since") v_pi_1 gt.eq v_pi_0$,
-  // Row
-  $5) text("Policy")$, $pi_2 = arg max_pi (r_pi + gamma P_pi v_pi_1)$, $pi_2 = arg max_pi (r_pi + gamma P_pi v_1)$, [],
-  // Row
-  $dots.v$, $dots.v$, $dots.v$, $dots.v$,
-)
+#text(size: 9pt)[
+  #note-table(
+    columns: (auto, 1fr, 1fr, 1fr),
+    table.header(
+      [],
+      [#hcell[PI]],
+      [#hcell[VI]],
+      [#hcell[Comments]],
+    ),
+    // Row
+    [#mcell($1) text("Policy")$)],
+    [#mcell($pi_0$)],
+    [#tcell[-]],
+    [],
+    // Row
+    [#mcell($2) text("Value")$)],
+    [#mcell($v_pi_0 = r_pi_0 + gamma P_pi_0 v_pi_0$)],
+    [#mcell($v_0 = v_pi_0$)],
+    [],
+    // Row
+    [#mcell($3) text("Policy")$)],
+    [#mcell($pi_1 = arg max_pi (r_pi + gamma P_pi v_pi_0)$)],
+    [#mcell($pi_1 = arg max_pi (r_pi + gamma P_pi v_0)$)],
+    [#tcell[The two policies are the same]],
+    // Row
+    [#mcell($4) text("Value")$)],
+    [#mcell($key(v_pi_1 = r_pi_1 + gamma P_pi_1 v_pi_1)$)],
+    [#mcell($key(v_1 = r_pi_1 + gamma P_pi_1 v_0)$)],
+    [#mcell($v_pi_1 gt.eq v_1 text("since") v_pi_1 gt.eq v_pi_0$)],
+    // Row
+    [#mcell($5) text("Policy")$)],
+    [#mcell($pi_2 = arg max_pi (r_pi + gamma P_pi v_pi_1)$)],
+    [#mcell($pi_2 = arg max_pi (r_pi + gamma P_pi v_1)$)],
+    [],
+    // Row
+    [#mcell($dots.v$)],
+    [#mcell($dots.v$)],
+    [#mcell($dots.v$)],
+    [#mcell($dots.v$)],
+  )
+]
 Initializing with $v_0 = v_pi_0$, VI and PI differ at step $4$. More specifically, consider the step of #key("solving") $key(v_pi_1 = r_pi_1 + gamma P_pi_1 v_pi_1)$:
 $
                                                            v_(pi_1)^((0)) & = v_0 \
