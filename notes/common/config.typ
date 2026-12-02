@@ -1,4 +1,4 @@
-#import "colors.typ": palette
+#import "colors.typ": palette, page-fill, text-fill
 
 // 统一笔记样式。用法：
 //   #import "config.typ": conf
@@ -8,15 +8,18 @@
 
   set text(
     font: ("STIX Two Text", "Liberation Serif"),
-    size: 10pt,
+    size: 14pt,
     lang: "en",
     hyphenate: true,
   )
+  set page(fill: page-fill)
+  set text(fill: text-fill)
 
   set par(justify: true, leading: 0.66em, spacing: 0.9em)
   set heading(numbering: "1.1")
   set math.equation(numbering: "(1)")
   set math.vec(delim: "[")
+  set table(stroke: palette.rule)
 
   show math.equation: set text(font: "STIX Two Math")
 
