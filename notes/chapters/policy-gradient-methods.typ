@@ -80,7 +80,7 @@ $ <eq:pg-r-matrix>
 == Comparison and Relation between $macron(v)_pi$ and $macron(r)_pi$
 
 #note-table(
-  columns: (auto, auto, auto, auto),
+  columns: (auto, 1fr, 1fr, 1.3fr),
   table.header(
     [#hcell[Metric]],
     [#hcell[Expression 1]],
