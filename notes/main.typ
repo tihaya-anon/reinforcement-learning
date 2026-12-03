@@ -2,6 +2,8 @@
 
 #show: conf
 
+#chapter-appendix-enabled.update(false)
+
 #set document(title: "Reinforcement Learning Notes")
 
 #align(center)[

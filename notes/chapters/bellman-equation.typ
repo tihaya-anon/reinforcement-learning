@@ -200,11 +200,11 @@ $
 - *Uniqueness:* the fixed point is unique.
 - *Algorithm:* for any $x_0$, the sequence $x_(k+1) = f(x_k)$ converges to $x^*$, and the convergence is exponentially fast.
 
-The proof is given in the appendix.
+The proof is given in Appendix @app:contraction-mapping.
 
 === Uniqueness of the BOE Solution
 
-To apply the theorem to the BOE, it is enough to show that $f$ in Equation @eq:boe-fixed is a contraction on $RR^(abs(cal(S)))$ with the infinity norm. This is proved in the appendix. Consequently, the BOE has a unique solution $v^*$.
+To apply the theorem to the BOE, it is enough to show that $f$ in Equation @eq:boe-fixed is a contraction on $RR^(abs(cal(S)))$ with the infinity norm. This is proved in Appendix @app:contraction-property. Consequently, the BOE has a unique solution $v^*$.
 
 === Value Iteration
 
@@ -219,3 +219,7 @@ $
 By the contraction mapping theorem, $v_k -> v^*$ exponentially fast for any initial $v_0$. In practice, one stops when $norm(v_(k+1) - v_k)$ is below a chosen tolerance. The greedy policy in Equation @eq:boe-greedy with respect to $v^*$ is then an optimal policy.
 
 In summary, the BOE has a unique fixed point $v^*$, and value iteration provides a simple iterative method for computing it.
+
+#context if chapter-appendix-enabled.get() {
+  chapter-appendix(include "appendix/bellman-equation.typ")
+}

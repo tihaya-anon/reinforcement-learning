@@ -244,7 +244,11 @@ $ <eq:pg-avg-value-gradient-approx>
 ]
 
 == Gradient of $macron(r)_pi$ in the Undiscounted Case
-You may wonder why we suddenly start considering the undiscounted case while we have only considered the discounted case so far. We will see that $macron(r)_pi$ 's gradient in the undiscounted case is more elegant.
+You may wonder why we suddenly start considering the undiscounted case while we have only considered the discounted case so far. We will see that $macron(r)_pi$ 's gradient in the undiscounted case is more elegant. In the undiscounted case, gradient of $macron(r)_pi$ is (will prove that later)
+$
+  gradientTheta macron(r)_pi = EE[gradientTheta ln pi_theta (A given S) actionValue(S, A)]
+$
+where $S tilde.op d_pi$ and $A tilde.op pi_theta (S)$. note that its not approximate but strictly equal.
 
 === State Values and the Poisson Equation
 In the undiscounted case, it is necessary to redefine state and action values. Since the undiscounted sum of the rewards, $EE[R_(t+1) + R_(t+2) + R_(t+3) + dots |S_t = s]$, may diverge, the state and action values are defined in a special way:
@@ -289,119 +293,43 @@ $
 Thus, $I - P_pi$ has a non-trivial null space
 and is therefore singular.
 
-See the proof in appendix, we will give the solution to this equation directly.
-
-$
-  v_pi = v_pi^* + c bold(1), quad c in RR, \
-  v_pi^* := (I - P_pi + bold(1) d_pi^T)^(-1) r_pi.
-$
-
-Quickly verify that $v_pi^*$ is indeed the solution. For convenient, let $A = I - P_pi + bold(1) d_pi^T$ hence $v_pi^* = A^(-1) r_pi$
-$
-  v_pi^* = r_pi - bold(1) d_pi^T r_pi + P_pi v_pi^* \
-  arrow.l.r.double
-  A^(-1) r_pi = r_pi - bold(1) d_pi^T r_pi + P_pi A^(-1) r_pi \
-  arrow.l.r.double
-  r_pi - bold(1) d_pi^T r_pi + P_pi A^(-1) r_pi - A^(-1) r_pi = 0 \
-  arrow.l.r.double
-  (A - bold(1) d_pi^T A + P_pi - I) A^(-1) r_pi = 0 \
-$
-Put $A$ back
-$
-  A - bold(1) d_pi^T A + P_pi - I & = I - P_pi + bold(1) d_pi^T - bold(1) d_pi^T (I - P_pi + bold(1) d_pi^T) + P_pi - I \
-                                  & = bold(1) d_pi^T - bold(1) d_pi^T (I - P_pi + bold(1) d_pi^T) \
-                                  & = bold(0)
-$
-
-Under the assumption that $P_pi$ is irreducible,
-its eigenvalue $1$ is simple by the
-Perron–Frobenius theorem. Hence,
-$
-  ker(I - P_pi) = op("span") lr({bold(1)}),
-$
-and, by the rank–nullity theorem,
-$
-  op("rank")(I - P_pi) = abs(cal(S)) - 1.
-$
-
 Although $I - P_pi$ is singular, the matrix
 $
-  Z_pi := I - P_pi + bold(1) d_pi^T
+  A := I - P_pi + bold(1) d_pi^T
 $
-is invertible. To see this, recall that the
-stationary distribution $d_pi$ satisfies
+is invertible under the standard assumption that $P_pi$ is irreducible; the proof is given in Appendix @app:pg-poisson. We may therefore define the candidate particular solution
 $
-  d_pi^T P_pi = d_pi^T,
-  quad d_pi^T bold(1) = 1.
-$
-It follows that
-$
-  d_pi^T Z_pi & = d_pi^T (I - P_pi + bold(1) d_pi^T) \
-              & = d_pi^T - d_pi^T + d_pi^T \
-              & = d_pi^T.
-$ <eq:pg-fm-property>
-
-Suppose that $Z_pi x = bold(0)$.
-Premultiplying both sides by $d_pi^T$ yields
-$
-  d_pi^T Z_pi x = d_pi^T x = 0.
-$
-Substituting this into $Z_pi x = bold(0)$ gives
-$
-  (I - P_pi) x = bold(0).
-$
-Since $ker(I - P_pi) = op("span") lr({bold(1)})$,
-there exists some $c in RR$ such that
-$x = c bold(1)$. However,
-$
-  d_pi^T x = c d_pi^T bold(1) = c = 0.
-$
-Therefore, $x = bold(0)$, implying that
-$ker(Z_pi) = lr({bold(0)})$. Thus, $Z_pi$ is
-invertible.
-
-We now construct a particular solution
-$
-  v_pi^* := Z_pi^(-1) r_pi
-  = (I - P_pi + bold(1) d_pi^T)^(-1) r_pi.
+  v_pi^* := A^(-1) r_pi = (I - P_pi + bold(1) d_pi^T)^(-1) r_pi
 $ <eq:pg-pe-particular>
+and verify directly that it satisfies @eq:pg-pe-matrix. Since $d_pi^T P_pi = d_pi^T$ and $d_pi^T bold(1) = 1$,
+$
+  d_pi^T A
+  = d_pi^T (I - P_pi + bold(1) d_pi^T)
+  = d_pi^T - d_pi^T + d_pi^T
+  = d_pi^T.
+$
+Multiplying $d_pi^T A = d_pi^T$ on the right by $A^(-1)$ gives $d_pi^T = d_pi^T A^(-1)$, and hence
+$
+  d_pi^T v_pi^*
+  = d_pi^T A^(-1) r_pi
+  = d_pi^T r_pi
+  = macron(r)_pi.
+$
+Using $A v_pi^* = r_pi$, we obtain
+$
+  (I - P_pi) v_pi^* + bold(1) d_pi^T v_pi^* = r_pi
+  arrow.l.r.double
+  (I - P_pi) v_pi^* = r_pi - bold(1) macron(r)_pi = (I - bold(1) d_pi^T) r_pi,
+$
+so $v_pi^*$ is indeed a particular solution of the Poisson equation.
 
-By definition,
+The general solution is obtained by adding the null space of $I - P_pi$. As shown in Appendix @app:pg-poisson, $ker(I - P_pi) = op("span") lr({bold(1)})$, so
 $
-  Z_pi v_pi^* = r_pi.
-$
-Premultiplying both sides by $d_pi^T$ and using
-@eq:pg-fm-property, we obtain
-$
-  d_pi^T v_pi^* = d_pi^T r_pi = macron(r)_pi.
-$
-Consequently,
-$
-  (I - P_pi) v_pi^* & = r_pi - bold(1) d_pi^T v_pi^* \
-                    & = r_pi - bold(1) macron(r)_pi \
-                    & = (I - bold(1) d_pi^T) r_pi.
-$
-Therefore, $v_pi^*$ is a particular solution of
-@eq:pg-pe-matrix, which establishes the consistency
-of the Poisson equation.
-
-By the theory of linear systems, the general
-solution of a nonhomogeneous linear system is the
-sum of a particular solution and the general
-solution of the corresponding homogeneous system.
-Since the null space of $I - P_pi$ is
-$op("span") lr({bold(1)})$, the general solution is
-$
-  v_pi = v_pi^* + c bold(1),
-  quad c in RR.
-$
-Equivalently,
-$
-  v_pi = (I - P_pi + bold(1) d_pi^T)^(-1) r_pi
-  + c bold(1),
-  quad c in RR.
+  v_pi = v_pi^* + c bold(1), quad c in RR.
 $ <eq:pg-pe-general>
+Thus the Poisson equation admits infinitely many solutions, and the differential value function is unique up to an additive constant.
 
-Thus, the Poisson equation admits infinitely many
-solutions, and the differential value function
-is unique up to an additive constant.
+#context if chapter-appendix-enabled.get() {
+  chapter-appendix(include "appendix/policy-gradient-methods.typ")
+}
+

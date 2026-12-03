@@ -9,6 +9,7 @@ notes/
 │   ├── config.typ
 │   ├── colors.typ
 │   ├── shortcuts.typ
+│   ├── chapter-appendix.typ  # per-chapter appendix switch and wrapper
 │   └── prelude.typ           # imports the shared helpers for chapters
 └── chapters/                 # individual notes
     ├── reinforcement-learning-basics.typ
@@ -18,7 +19,11 @@ notes/
     ├── robbins-monro-algorithm.typ
     ├── temporal-difference-learning.typ
     ├── deep-q-learning.typ
-    └── appendix.typ
+    ├── policy-gradient-methods.typ
+    ├── appendix/             # appendix snippets owned by individual chapters
+    │   ├── bellman-equation.typ
+    │   └── policy-gradient-methods.typ
+    └── appendix.typ          # combined appendix used by main.typ
 ```
 
 ## Compile the full document
@@ -48,6 +53,12 @@ typst compile --root . chapters/bellman-equation.typ
 # From the repository root
 typst compile --root notes notes/chapters/bellman-equation.typ
 ```
+
+Chapters with proofs keep a chapter-specific appendix under `chapters/appendix/`
+and include it at the end when compiled standalone. In `main.typ`,
+`chapter-appendix-enabled` is set to `false`, so these local appendices are
+suppressed and the combined `chapters/appendix.typ` is included once at the end.
+This keeps cross-file references such as `@app:pg-poisson` valid in both modes.
 
 The appendix is compiled the same way:
 
