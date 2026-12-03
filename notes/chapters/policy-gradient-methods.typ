@@ -244,11 +244,12 @@ $ <eq:pg-avg-value-gradient-approx>
 ]
 
 == Gradient of $macron(r)_pi$ in the Undiscounted Case
-You may wonder why we suddenly start considering the undiscounted case while we have only considered the discounted case so far. We will see that $macron(r)_pi$ 's gradient in the undiscounted case is more elegant. In the undiscounted case, gradient of $macron(r)_pi$ is (will prove that later)
+
+You may wonder why we now consider the undiscounted case after working with the discounted case so far. The reason is that the gradient of $macron(r)_pi$ is cleaner in the undiscounted setting:
 $
-  gradientTheta macron(r)_pi = EE[gradientTheta ln pi_theta (A given S) actionValue(S, A)]
+  gradientTheta macron(r)_pi = EE[gradientTheta ln pi_theta (A given S) actionValue(S, A)],
 $
-where $S tilde.op d_pi$ and $A tilde.op pi_theta (S)$. note that its not approximate but strictly equal.
+where $S tilde.op d_pi$ and $A tilde.op pi_theta (A given S)$. Unlike the discounted approximation in @eq:pg-avg-reward-gradient, this identity is exact. We prove it below.
 
 === State Values and the Poisson Equation
 In the undiscounted case, it is necessary to redefine state and action values. Since the undiscounted sum of the rewards, $EE[R_(t+1) + R_(t+2) + R_(t+3) + dots |S_t = s]$, may diverge, the state and action values are defined in a special way:
@@ -267,7 +268,11 @@ $ <eq:pg-pe>
 where $bold(1) = [1, dots, 1]^T in RR^abs(cal(S))$
 is the all-ones vector. Equation @eq:pg-pe, analogous
 to the Bellman equation in the discounted reward
-setting, is known as the _Poisson equation_.
+setting, is known as the _Poisson equation_. Like the Bellman equation, the Poisson equation gives the elementwise form of the state and action values under the definitions above:
+$
+  stateValue(s) & = sum_a pi(a given s) [sum_r p(r given s, a) (r - macron(r)_pi) + sum_(s') p(s' given s, a) stateValue(s')] \
+  actionValue(s, a) & = sum_r p(r given s, a) (r - macron(r)_pi) + sum_(s') p(s' given s, a) stateValue(s')
+$
 
 Using $macron(r)_pi = d_pi^T r_pi$, we can rewrite
 the Poisson equation as
@@ -328,6 +333,138 @@ $
   v_pi = v_pi^* + c bold(1), quad c in RR.
 $ <eq:pg-pe-general>
 Thus the Poisson equation admits infinitely many solutions, and the differential value function is unique up to an additive constant.
+
+=== Proof of the Gradient of $macron(r)_pi$
+
+The proof follows the same pattern as that of $gradientTheta stateValue(s)$. First, the policy-gradient expansion
+$
+  gradientTheta stateValue(s)
+  = sum_(a in cal(A)) [gradientTheta ptas actionValue(s, a) + ptas gradientTheta actionValue(s, a)]
+$
+holds in both the discounted and undiscounted cases; this is @eq:pg-state-value-expansion. Next, from the differential action value,
+$
+  actionValue(s, a) & = sum_r p(r given s, a) (r - macron(r)_pi) + sum_(s' in cal(S)) p(s' given s, a) stateValue(s') \
+                    & = r(s,a) - macron(r)_pi + sum_(s' in cal(S)) p(s' given s, a) stateValue(s').
+$
+Since $r(s,a)$ depends on the environment rather than on $theta$,
+$
+  gradientTheta actionValue(s, a)
+  = -gradientTheta macron(r)_pi + sum_(s' in cal(S)) p(s' given s, a) gradientTheta stateValue(s').
+$
+Substituting this back into the expansion and using $sum_(a in cal(A)) ptas = 1$,
+$
+  gradientTheta stateValue(s)
+  & = sum_(a in cal(A)) gradientTheta ptas actionValue(s, a)
+  - (sum_(a in cal(A)) ptas) gradientTheta macron(r)_pi
+  + sum_(a in cal(A)) ptas sum_(s' in cal(S)) p(s' given s, a) gradientTheta stateValue(s') \
+  & = u(s) - gradientTheta macron(r)_pi + sum_(s' in cal(S)) [P_pi]_(s, s') gradientTheta stateValue(s').
+$
+Collecting these equations over all states, as in @eq:pg-state-value-recursion, gives
+$
+  gradientTheta v_pi
+  = u - bold(1) gradientTheta macron(r)_pi + P_pi gradientTheta v_pi,
+$
+where $u = [u(s)]_(s in cal(S))$ and $bold(1)$ is the all-ones vector. Rearranging,
+$
+  bold(1) gradientTheta macron(r)_pi
+  = u + (P_pi - I) gradientTheta v_pi.
+$
+Premultiplying by $d_pi^T$ and using $d_pi^T bold(1) = 1$ and $d_pi^T P_pi = d_pi^T$,
+$
+  gradientTheta macron(r)_pi & = d_pi^T u + d_pi^T (P_pi - I) gradientTheta v_pi \
+                             & = d_pi^T u + (d_pi^T P_pi - d_pi^T) gradientTheta v_pi \
+                             & = d_pi^T u.
+$
+Finally, expanding $u$ and applying the log-derivative trick @eq:pg-log-derivative,
+$
+  gradientTheta macron(r)_pi
+  & = sum_(s in cal(S)) d_pi (s) sum_(a in cal(A)) gradientTheta ptas actionValue(s, a) \
+  & = sum_(s in cal(S)) d_pi (s) sum_(a in cal(A)) ptas gradientTheta ln ptas actionValue(s, a) \
+  & = EE[gradientTheta ln pi_theta (A given S) actionValue(S, A)],
+$
+where $S tilde.op d_pi$ and $A tilde.op pi_theta (A given S)$.
+QED
+
+== Gradient-Ascent Algorithm
+
+The gradient expressions above differ by metric, but they all lead to updates based on the same policy-gradient expectation:
+$
+  EE[gradientTheta ln pi_theta (A given S) actionValue(S, A)].
+$
+Thus the idealized update is
+$
+  theta_(t+1)
+  = theta_t + alpha EE[gradientTheta ln pi_(theta_t) (A given S) actionValue(S, A)].
+$
+The true expectation is unknown, so in practice we use a stochastic estimate:
+$
+  theta_(t+1)
+  = theta_t + alpha gradientTheta ln pi_(theta_t) (a_t given s_t) actionValue(s_t, a_t).
+$
+Since $actionValue$ is also unknown, we replace it with an estimate $q_t(s_t, a_t)$:
+$
+  theta_(t+1)
+  = theta_t + alpha gradientTheta ln pi_(theta_t) (a_t given s_t) q_t(s_t, a_t).
+$
+When $q_t(s_t, a_t)$ is the Monte Carlo return, the resulting algorithm is called #key("REINFORCE"), one of the earliest and simplest policy-gradient methods. Its procedure is as follows.
+
+#procedure[
+  + *Initialization:* parameter $theta$; discount factor $gamma in (0,1)$; step size $alpha > 0$.
+  + *For each episode:*
+    - Generate an episode ${s_0, a_0, r_1, dots, s_(T-1), a_(T-1), r_T}$ by following $pi_theta$.
+    - *For* $t = 0, 1, dots, T-1$:
+      - *Policy evaluation:*
+        $
+          q_t(s_t, a_t) = sum_(k=t+1)^T gamma^(k-t-1) r_k.
+        $
+      - *Policy improvement:*
+        $
+          theta arrow.l theta
+          + alpha gradientTheta ln pi_theta (a_t given s_t) q_t(s_t, a_t).
+        $
+]
+
+=== Remarks
+
+*1. How should we sample?*
+In $EE[gradientTheta ln pi_theta (A given S) actionValue(S, A)]$, we have $S tilde.op d_pi$ and $A tilde.op pi_theta (A given S)$.
+- $S$ should follow the stationary distribution $d_pi$. In practice, it is usually approximated by the states encountered during on-policy rollouts, and people often do not enforce this explicitly.
+- $A$ must follow $pi_theta (A given S)$, so $a_t$ should be sampled from $pi_(theta_t)(a given s_t)$ at $s_t$. Therefore, #key("policy gradient methods") are #key("on-policy").
+
+*2. How should we interpret the update?*
+First, rewrite the estimated gradient as
+$
+  gradientTheta ln pi_(theta_t)(a_t given s_t) q_t(s_t, a_t)
+  & = (gradientTheta pi_(theta_t)(a_t given s_t)) / (pi_(theta_t)(a_t given s_t)) q_t(s_t, a_t) \
+  & = (q_t(s_t, a_t)) / (pi_(theta_t)(a_t given s_t)) gradientTheta pi_(theta_t)(a_t given s_t) \
+  & = beta_t gradientTheta pi_(theta_t)(a_t given s_t),
+$
+where
+$
+  beta_t := (q_t(s_t, a_t)) / (pi_(theta_t)(a_t given s_t)).
+$
+The update then becomes
+$
+  theta_(t+1) = theta_t + alpha beta_t gradientTheta pi_(theta_t)(a_t given s_t).
+$
+
+*2.1 Effect on the action probability.*
+For sufficiently small $theta_(t+1) - theta_t$, a first-order Taylor expansion gives
+$
+  pi_(theta_(t+1))(a_t given s_t)
+  & approx pi_(theta_t)(a_t given s_t)
+    + (gradientTheta pi_(theta_t)(a_t given s_t))^T (theta_(t+1) - theta_t) \
+  & = pi_(theta_t)(a_t given s_t)
+    + alpha beta_t norm(gradientTheta pi_(theta_t)(a_t given s_t))^2.
+$
+Hence, if $beta_t > 0$ (equivalently, $q_t(s_t, a_t) > 0$, since $pi_(theta_t)(a_t given s_t) > 0$), then
+$
+  pi_(theta_(t+1))(a_t given s_t) > pi_(theta_t)(a_t given s_t).
+$
+In words, an action with positive value becomes more likely to be selected; if $beta_t < 0$, it becomes less likely.
+
+*2.2 Automatic exploration.*
+Since $beta_t = q_t(s_t, a_t) / pi_(theta_t)(a_t given s_t)$, a larger action value increases $beta_t$, making the update stronger for that action. If an action is currently unlikely to be chosen ($pi$ is small), $beta_t$ is also larger, which encourages exploration. In this sense, policy gradient methods perform a form of automatic exploration, somewhat like an $epsilon$-greedy policy.
 
 #context if chapter-appendix-enabled.get() {
   chapter-appendix(include "appendix/policy-gradient-methods.typ")
