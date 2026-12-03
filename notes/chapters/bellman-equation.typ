@@ -169,11 +169,11 @@ $ <eq:boe-matrix>
 
 Since $sum_a pi(a given s) = 1$, the maximum is attained by a deterministic greedy policy:
 $
-  key(v(s)) & = max_(a in cal(A)(s)) warm(q(s, a)), \
+      key(v(s)) & = max_(a in cal(A)(s)) warm(q(s, a)), \
   pi(a given s) & = cases(
-    1 quad a = a^*,
-    0 quad a eq.not a^*,
-  )
+                    1 quad a = a^*,
+                    0 quad a != a^*,
+                  )
 $ <eq:boe-greedy>
 where $a^* = arg max_(a in cal(A)(s)) q(s, a)$ and $cal(A)(s)$ is the set of actions available in state $s$.
 

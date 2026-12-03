@@ -31,7 +31,7 @@ $
 $ <eq:pg-avg-state-value-stationary>
 The first line is the definition of the average state value, the second expands $stateValue(s)$, and the third uses the composition of expectations. For some problems there is only one legal start state $s_0$, so it is reasonable to focus on that state value alone. Its distribution is then
 $
-  d_0 (s_0) = 1, quad d_0 (s eq.not s_0) = 0,
+  d_0 (s_0) = 1, quad d_0 (s != s_0) = 0,
 $ <eq:pg-d0>
 and hence the average state value is denoted by
 $
@@ -125,7 +125,7 @@ Here, $[dot]_(s, s')$ denotes the entry in the $s$th row and $s'$th column, and 
 
 $
   gradientTheta stateValue(s) & = gradientTheta [sum_(a in cal(A)) ptas actionValue(s, a)] \
-                              & = sum_(a in cal(A)) [gradientTheta ptas actionValue(s, a) + ptas gradientTheta actionValue(s, a)]
+  & = sum_(a in cal(A)) [gradientTheta ptas actionValue(s, a) + ptas gradientTheta actionValue(s, a)]
 $ <eq:pg-state-value-expansion>
 
 Expand $gradientTheta actionValue(s, a)$:
@@ -142,7 +142,7 @@ $ <eq:pg-q-gradient>
 Substituting this back into @eq:pg-state-value-expansion gives
 $
   gradientTheta stateValue(s) & = sum_(a in cal(A)) [gradientTheta ptas actionValue(s, a) + ptas gamma sum_(s' in cal(S)) p(s' given s,a) gradientTheta stateValue(s')] \
-                              & = sum_(a in cal(A)) gradientTheta ptas actionValue(s, a) + sum_(a in cal(A)) ptas gamma sum_(s' in cal(S)) p(s' given s,a) gradientTheta stateValue(s').
+  & = sum_(a in cal(A)) gradientTheta ptas actionValue(s, a) + sum_(a in cal(A)) ptas gamma sum_(s' in cal(S)) p(s' given s,a) gradientTheta stateValue(s').
 $ <eq:pg-state-value-substituted>
 Let
 $
@@ -165,13 +165,13 @@ $
 $ <eq:pg-gradient-vectors>
 with the transition matrix $P_pi in RR^(abs(cal(S)) times abs(cal(S)))$, where $[P_pi]_(s, s') = p(s' given s)$. Then @eq:pg-state-value-recursion becomes
 $
-  gradientTheta v_pi &= u + gamma P_pi gradientTheta v_pi, \
-  gradientTheta v_pi &= (I - gamma P_pi)^(-1) u.
+  gradientTheta v_pi & = u + gamma P_pi gradientTheta v_pi, \
+  gradientTheta v_pi & = (I - gamma P_pi)^(-1) u.
 $ <eq:pg-state-value-matrix>
 Putting the elementwise form back,
 $
   gradientTheta stateValue(s) &= sum_(s' in cal(S)) [(I - gamma P_pi)^(-1)]_(s, s') u(s')\
-                              &= sum_(s' in cal(S)) "Pr"_pi (s' given s) sum_(a in cal(A)) gradientTheta pi_theta (a given s') actionValue(s', a).
+  &= sum_(s' in cal(S)) "Pr"_pi (s' given s) sum_(a in cal(A)) gradientTheta pi_theta (a given s') actionValue(s', a).
 $ <eq:pg-state-value-gradient-final>
 QED
 
@@ -194,11 +194,11 @@ $ <eq:pg-avg-value-gradient>
 We have already obtained $gradientTheta stateValue(s)$ above, so
 $
   gradientTheta macron(v)_pi^0 &= sum_(s in cal(S)) d_0 (s) sum_(s' in cal(S)) "Pr"_pi (s' given s) sum_(a in cal(A)) gradientTheta pi_theta (a given s') actionValue(s', a) \
-                               &= sum_(s' in cal(S)) (sum_(s in cal(S)) d_0 (s) "Pr"_pi (s' given s)) sum_(a in cal(A)) gradientTheta pi_theta (a given s') actionValue(s', a) \
-                               &= sum_(s' in cal(S)) rho_pi (s') sum_(a in cal(A)) gradientTheta pi_theta (a given s') actionValue(s', a) \
-                               &= sum_(s in cal(S)) rho_pi (s) sum_(a in cal(A)) gradientTheta pi_theta (a given s) actionValue(s, a) quad (text("change") s' text("to") s) \
-                               &= sum_(s in cal(S)) rho_pi (s) sum_(a in cal(A)) pi_theta (a given s) gradientTheta ln pi_theta (a given s) actionValue(s, a) \
-                               &= EE[gradientTheta ln pi_theta (A given S) actionValue(S, A)].
+  &= sum_(s' in cal(S)) (sum_(s in cal(S)) d_0 (s) "Pr"_pi (s' given s)) sum_(a in cal(A)) gradientTheta pi_theta (a given s') actionValue(s', a) \
+  &= sum_(s' in cal(S)) rho_pi (s') sum_(a in cal(A)) gradientTheta pi_theta (a given s') actionValue(s', a) \
+  &= sum_(s in cal(S)) rho_pi (s) sum_(a in cal(A)) gradientTheta pi_theta (a given s) actionValue(s, a) quad (text("change") s' text("to") s) \
+  &= sum_(s in cal(S)) rho_pi (s) sum_(a in cal(A)) pi_theta (a given s) gradientTheta ln pi_theta (a given s) actionValue(s, a) \
+  &= EE[gradientTheta ln pi_theta (A given S) actionValue(S, A)].
 $ <eq:pg-pg-proof>
 Note that
 $
@@ -212,7 +212,7 @@ This chain rule is elementary. The motivation behind it is that $A tilde.op pi_t
 When $gamma in (0,1)$,
 $
   gradientTheta macron(v)_pi &= gradientTheta sum_(s in cal(S)) d_pi (s) stateValue(s) \
-                              &= sum_(s in cal(S)) gradientTheta d_pi (s) stateValue(s) + sum_(s in cal(S)) d_pi (s) gradientTheta stateValue(s).
+  &= sum_(s in cal(S)) gradientTheta d_pi (s) stateValue(s) + sum_(s in cal(S)) d_pi (s) gradientTheta stateValue(s).
 $ <eq:pg-avg-value-gradient-expanded>
 We have already obtained $gradientTheta v_pi$, so
 $
@@ -222,23 +222,186 @@ $
 $ <eq:pg-dpi-inverse>
 We quickly prove that $d_pi^T (I - gamma P_pi)^(-1) = 1 / (1 - gamma) d_pi^T$:
 $
-                                    d_pi^T (I - gamma P_pi)^(-1) & = 1 / (1 - gamma) d_pi^T \
+  d_pi^T (I - gamma P_pi)^(-1) & = 1 / (1 - gamma) d_pi^T \
   arrow.l.r.double d_pi^T (I - gamma P_pi)^(-1) (I - gamma P_pi) & = 1 / (1 - gamma) d_pi^T (I - gamma P_pi) \
-                                         arrow.l.r.double d_pi^T & = 1/(1 - gamma) ( d_pi^T - gamma d_pi^T P_pi ) \
-                                         arrow.l.r.double d_pi^T & = 1/(1 - gamma) ( d_pi^T - gamma d_pi^T ) quad (d_pi^T P_pi = d_pi^T).
+  arrow.l.r.double d_pi^T & = 1/(1 - gamma) ( d_pi^T - gamma d_pi^T P_pi ) \
+  arrow.l.r.double d_pi^T & = 1/(1 - gamma) ( d_pi^T - gamma d_pi^T ) quad (d_pi^T P_pi = d_pi^T).
 $ <eq:pg-dpi-inverse-proof>
 Thus
 $
   gradientTheta macron(v)_pi &= sum_(s in cal(S)) gradientTheta d_pi (s) stateValue(s) + sum_(s in cal(S)) d_pi (s) gradientTheta stateValue(s) \
-                              &= sum_(s in cal(S)) gradientTheta d_pi (s) stateValue(s) + 1 / (1 - gamma) d_pi^T u \
-                              & approx 1 / (1 - gamma) d_pi^T u quad (text("when") gamma arrow 1).
+  &= sum_(s in cal(S)) gradientTheta d_pi (s) stateValue(s) + 1 / (1 - gamma) d_pi^T u \
+  & approx 1 / (1 - gamma) d_pi^T u quad (text("when") gamma arrow 1).
 $ <eq:pg-avg-value-gradient-approx>
 #block(breakable: false)[
   So
   $
     gradientTheta macron(r)_pi = (1-gamma)gradientTheta macron(v)_pi &approx d_pi^T u \
-                                                                 &= sum_(s in cal(S)) d_pi (s) sum_(a in cal(A)) gradientTheta ptas actionValue(s, a) \
-                                                                 &= sum_(s in cal(S)) d_pi (s) sum_(a in cal(A)) ptas gradientTheta ln ptas actionValue(s, a) \
-                                                                 &= key(EE[gradientTheta ln pi_theta (A given S) actionValue(S, A)]).
+    &= sum_(s in cal(S)) d_pi (s) sum_(a in cal(A)) gradientTheta ptas actionValue(s, a) \
+    &= sum_(s in cal(S)) d_pi (s) sum_(a in cal(A)) ptas gradientTheta ln ptas actionValue(s, a) \
+    &= key(EE[gradientTheta ln pi_theta (A given S) actionValue(S, A)]).
   $ <eq:pg-avg-reward-gradient>
 ]
+
+== Gradient of $macron(r)_pi$ in the Undiscounted Case
+You may wonder why we suddenly start considering the undiscounted case while we have only considered the discounted case so far. We will see that $macron(r)_pi$ 's gradient in the undiscounted case is more elegant.
+
+=== State Values and the Poisson Equation
+In the undiscounted case, it is necessary to redefine state and action values. Since the undiscounted sum of the rewards, $EE[R_(t+1) + R_(t+2) + R_(t+3) + dots |S_t = s]$, may diverge, the state and action values are defined in a special way:
+$
+  stateValue(s) & = EE[(R_(t+1) - macron(r)_pi) + (R_(t+2) - macron(r)_pi) + (R_(t+3) - macron(r)_pi) + dots |S_t = s] \
+  actionValue(s, a) & = EE[(R_(t+1) - macron(r)_pi) + (R_(t+2) - macron(r)_pi) + (R_(t+3) - macron(r)_pi) + dots |S_t = s, A_t = a] \
+$
+
+As shown in @eq:pg-avg-reward-limit, the average
+reward $macron(r)_pi$ depends solely on the policy
+$pi$ and is independent of the initial state.
+The corresponding value function satisfies
+$
+  v_pi = r_pi - bold(1) macron(r)_pi + P_pi v_pi,
+$ <eq:pg-pe>
+where $bold(1) = [1, dots, 1]^T in RR^abs(cal(S))$
+is the all-ones vector. Equation @eq:pg-pe, analogous
+to the Bellman equation in the discounted reward
+setting, is known as the _Poisson equation_.
+
+Using $macron(r)_pi = d_pi^T r_pi$, we can rewrite
+the Poisson equation as
+$
+             v_pi & = r_pi - bold(1) d_pi^T r_pi + P_pi v_pi \
+  arrow.l.r.double
+  (I - P_pi) v_pi & = (I - bold(1) d_pi^T) r_pi.
+$ <eq:pg-pe-matrix>
+
+Unlike the discounted case, the coefficient matrix
+$I - P_pi$ is singular. Since $P_pi$ is a
+row-stochastic matrix, we have
+$
+  P_pi bold(1) = bold(1).
+$
+Consequently,
+$
+  (I - P_pi) bold(1)
+  = bold(1) - P_pi bold(1)
+  = bold(0),
+  quad bold(1) != bold(0).
+$
+Thus, $I - P_pi$ has a non-trivial null space
+and is therefore singular.
+
+See the proof in appendix, we will give the solution to this equation directly.
+
+$
+  v_pi = v_pi^* + c bold(1), quad c in RR, \
+  v_pi^* := (I - P_pi + bold(1) d_pi^T)^(-1) r_pi.
+$
+
+Quickly verify that $v_pi^*$ is indeed the solution. For convenient, let $A = I - P_pi + bold(1) d_pi^T$ hence $v_pi^* = A^(-1) r_pi$
+$
+  v_pi^* = r_pi - bold(1) d_pi^T r_pi + P_pi v_pi^* \
+  arrow.l.r.double
+  A^(-1) r_pi = r_pi - bold(1) d_pi^T r_pi + P_pi A^(-1) r_pi \
+  arrow.l.r.double
+  r_pi - bold(1) d_pi^T r_pi + P_pi A^(-1) r_pi - A^(-1) r_pi = 0 \
+  arrow.l.r.double
+  (A - bold(1) d_pi^T A + P_pi - I) A^(-1) r_pi = 0 \
+$
+Put $A$ back
+$
+  A - bold(1) d_pi^T A + P_pi - I & = I - P_pi + bold(1) d_pi^T - bold(1) d_pi^T (I - P_pi + bold(1) d_pi^T) + P_pi - I \
+                                  & = bold(1) d_pi^T - bold(1) d_pi^T (I - P_pi + bold(1) d_pi^T) \
+                                  & = bold(0)
+$
+
+Under the assumption that $P_pi$ is irreducible,
+its eigenvalue $1$ is simple by the
+Perron–Frobenius theorem. Hence,
+$
+  ker(I - P_pi) = op("span") lr({bold(1)}),
+$
+and, by the rank–nullity theorem,
+$
+  op("rank")(I - P_pi) = abs(cal(S)) - 1.
+$
+
+Although $I - P_pi$ is singular, the matrix
+$
+  Z_pi := I - P_pi + bold(1) d_pi^T
+$
+is invertible. To see this, recall that the
+stationary distribution $d_pi$ satisfies
+$
+  d_pi^T P_pi = d_pi^T,
+  quad d_pi^T bold(1) = 1.
+$
+It follows that
+$
+  d_pi^T Z_pi & = d_pi^T (I - P_pi + bold(1) d_pi^T) \
+              & = d_pi^T - d_pi^T + d_pi^T \
+              & = d_pi^T.
+$ <eq:pg-fm-property>
+
+Suppose that $Z_pi x = bold(0)$.
+Premultiplying both sides by $d_pi^T$ yields
+$
+  d_pi^T Z_pi x = d_pi^T x = 0.
+$
+Substituting this into $Z_pi x = bold(0)$ gives
+$
+  (I - P_pi) x = bold(0).
+$
+Since $ker(I - P_pi) = op("span") lr({bold(1)})$,
+there exists some $c in RR$ such that
+$x = c bold(1)$. However,
+$
+  d_pi^T x = c d_pi^T bold(1) = c = 0.
+$
+Therefore, $x = bold(0)$, implying that
+$ker(Z_pi) = lr({bold(0)})$. Thus, $Z_pi$ is
+invertible.
+
+We now construct a particular solution
+$
+  v_pi^* := Z_pi^(-1) r_pi
+  = (I - P_pi + bold(1) d_pi^T)^(-1) r_pi.
+$ <eq:pg-pe-particular>
+
+By definition,
+$
+  Z_pi v_pi^* = r_pi.
+$
+Premultiplying both sides by $d_pi^T$ and using
+@eq:pg-fm-property, we obtain
+$
+  d_pi^T v_pi^* = d_pi^T r_pi = macron(r)_pi.
+$
+Consequently,
+$
+  (I - P_pi) v_pi^* & = r_pi - bold(1) d_pi^T v_pi^* \
+                    & = r_pi - bold(1) macron(r)_pi \
+                    & = (I - bold(1) d_pi^T) r_pi.
+$
+Therefore, $v_pi^*$ is a particular solution of
+@eq:pg-pe-matrix, which establishes the consistency
+of the Poisson equation.
+
+By the theory of linear systems, the general
+solution of a nonhomogeneous linear system is the
+sum of a particular solution and the general
+solution of the corresponding homogeneous system.
+Since the null space of $I - P_pi$ is
+$op("span") lr({bold(1)})$, the general solution is
+$
+  v_pi = v_pi^* + c bold(1),
+  quad c in RR.
+$
+Equivalently,
+$
+  v_pi = (I - P_pi + bold(1) d_pi^T)^(-1) r_pi
+  + c bold(1),
+  quad c in RR.
+$ <eq:pg-pe-general>
+
+Thus, the Poisson equation admits infinitely many
+solutions, and the differential value function
+is unique up to an additive constant.

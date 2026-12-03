@@ -14,7 +14,7 @@ $
 $
 Then
 $
-  EE[macron(x)] & = EE[X], \
+   EE[macron(x)] & = EE[X], \
   var[macron(x)] & = 1/N var[X].
 $ <eq:lln>
 Thus $macron(x)$ is an unbiased estimator of $EE[X]$, and its variance tends to zero as $N -> infinity$. Moreover, by the law of large numbers,
@@ -61,7 +61,7 @@ To estimate it by Monte Carlo, we sample returns. For each pair $(s, a)$, we gen
     $
       pi_(k+1)(a given s) = cases(
         1 quad & a = a_k^*(s),
-        0 quad & a eq.not a_k^*(s)
+        0 quad & a != a_k^*(s)
       ), quad a_k^*(s) = arg max_a hat(q)_k (s, a).
     $
   + *Repeat.* Set $k arrow.l k+1$ and return to policy evaluation.
@@ -109,7 +109,7 @@ Using only the first occurrence of each pair in an episode gives the *first-visi
         $
           pi_(k+1)(a given s_t) = cases(
             1 quad & a = a_k^*(s_t),
-            0 quad & a eq.not a_k^*(s_t)
+            0 quad & a != a_k^*(s_t)
           ), quad a_k^*(s_t) = arg max_a hat(q)_k (s_t, a)
         $
   + *Repeat.* Set $k arrow.l k+1$ and return to policy evaluation.
@@ -134,14 +134,14 @@ For a state $s$, let $a^*(s) = arg max_a q(s, a)$. The $epsilon$-greedy policy i
 $
   pi_epsilon (a given s) = cases(
     1 - (abs(cal(A)(s)) - 1)/abs(cal(A)(s)) epsilon quad & a = a^*(s),
-    1/abs(cal(A)(s)) epsilon quad & a eq.not a^*(s)
+    1/abs(cal(A)(s)) epsilon quad & a != a^*(s)
   ).
 $
 Equivalently, the agent takes the greedy action with probability $1 - epsilon$, and with probability $epsilon$ it samples an action uniformly from $cal(A)(s)$. In the limiting cases,
 $
   pi_(epsilon=0) (a given s) = cases(
     1 quad & a = a^*(s),
-    0 quad & a eq.not a^*(s)
+    0 quad & a != a^*(s)
   ),
   quad
   pi_(epsilon=1) (a given s) = 1/abs(cal(A)(s)).
@@ -167,7 +167,7 @@ We can now drop the exploring-starts assumption and use the $epsilon$-greedy pol
         $
           pi_(k+1)(a given s_t) = cases(
             1 - (abs(cal(A)(s_t)) - 1)/abs(cal(A)(s_t)) epsilon quad & a = a_k^*(s_t),
-            1/abs(cal(A)(s_t)) epsilon quad & a eq.not a_k^*(s_t)
+            1/abs(cal(A)(s_t)) epsilon quad & a != a_k^*(s_t)
           ), quad a_k^*(s_t) = arg max_a hat(q)_k (s_t, a).
         $
   + *Repeat.* Set $k arrow.l k+1$ and return to policy evaluation.

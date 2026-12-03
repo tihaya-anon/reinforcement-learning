@@ -32,7 +32,7 @@ The optimal policy is
 $
   pi_(k+1) (a given s) = cases(
     1 quad a = a_k^*(s),
-    0 quad a eq.not a_k^*(s)
+    0 quad a != a_k^*(s)
   )
 $
 where $a_k^*(s) = arg max_a q_k (a,s)$. $pi_(k+1)$ is called a *greedy policy*.
@@ -86,7 +86,7 @@ The resulting greedy policy is
 $
   pi_(k+1) (a given s) = cases(
     1 quad a = a_k^*(s),
-    0 quad a eq.not a_k^*(s)
+    0 quad a != a_k^*(s)
   )
 $
 where $a_k^*(s) = arg max_a actionValue(s, a, policy: pi_k)$.
@@ -180,7 +180,7 @@ and then act greedily:
 $
   pi_(k+1)(a given s) = cases(
     1 quad & a = a_k^*(s),
-    0 quad & a eq.not a_k^*(s)
+    0 quad & a != a_k^*(s)
   ), quad a_k^*(s) = arg max_a warm(q_k (s,a)).
 $
 
