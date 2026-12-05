@@ -28,6 +28,9 @@
   set math.vec(delim: "[")
   set table(stroke: palette.rule)
 
+  // 仅行内公式使用横排分式 a/b；独立公式保持堆叠分式。
+  show math.equation.where(block: false): set math.frac(style: "horizontal")
+
   show math.equation: set text(
     font: "STIX Two Math",
     size: 1.15em,

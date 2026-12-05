@@ -401,12 +401,12 @@ $
   theta_(t+1)
   = theta_t + alpha gradientTheta ln pi_(theta_t) (a_t given s_t) actionValue(s_t, a_t).
 $
-Since $actionValue$ is also unknown, we replace it with an estimate $q_t(s_t, a_t)$:
+Since $actionValue$ is also unknown, we replace it with an estimate $q_t (s_t, a_t)$:
 $
   theta_(t+1)
-  = theta_t + alpha gradientTheta ln pi_(theta_t) (a_t given s_t) q_t(s_t, a_t).
+  = theta_t + alpha gradientTheta ln pi_(theta_t) (a_t given s_t) q_t (s_t, a_t).
 $
-When $q_t(s_t, a_t)$ is the Monte Carlo return, the resulting algorithm is called #key("REINFORCE"), one of the earliest and simplest policy-gradient methods. Its procedure is as follows.
+When $q_t (s_t, a_t)$ is the Monte Carlo return, the resulting algorithm is called #key("REINFORCE"), one of the earliest and simplest policy-gradient methods. Its procedure is as follows.
 
 #procedure[
   + *Initialization:* parameter $theta$; discount factor $gamma in (0,1)$; step size $alpha > 0$.
@@ -415,12 +415,12 @@ When $q_t(s_t, a_t)$ is the Monte Carlo return, the resulting algorithm is calle
     - *For* $t = 0, 1, dots, T-1$:
       - *Policy evaluation:*
         $
-          q_t(s_t, a_t) = sum_(k=t+1)^T gamma^(k-t-1) r_k.
+          q_t (s_t, a_t) = sum_(k=t+1)^T gamma^(k-t-1) r_k.
         $
       - *Policy improvement:*
         $
           theta arrow.l theta
-          + alpha gradientTheta ln pi_theta (a_t given s_t) q_t(s_t, a_t).
+          + alpha gradientTheta ln pi_theta (a_t given s_t) q_t (s_t, a_t).
         $
 ]
 
@@ -434,14 +434,14 @@ In $EE[gradientTheta ln pi_theta (A given S) actionValue(S, A)]$, we have $S til
 *2. How should we interpret the update?*
 First, rewrite the estimated gradient as
 $
-  gradientTheta ln pi_(theta_t)(a_t given s_t) q_t(s_t, a_t)
-  & = (gradientTheta pi_(theta_t)(a_t given s_t)) / (pi_(theta_t)(a_t given s_t)) q_t(s_t, a_t) \
-  & = (q_t(s_t, a_t)) / (pi_(theta_t)(a_t given s_t)) gradientTheta pi_(theta_t)(a_t given s_t) \
+  gradientTheta ln pi_(theta_t)(a_t given s_t) q_t (s_t, a_t)
+  & = (gradientTheta pi_(theta_t)(a_t given s_t)) / (pi_(theta_t)(a_t given s_t)) q_t (s_t, a_t) \
+  & = (q_t (s_t, a_t)) / (pi_(theta_t)(a_t given s_t)) gradientTheta pi_(theta_t)(a_t given s_t) \
   & = beta_t gradientTheta pi_(theta_t)(a_t given s_t),
 $
 where
 $
-  beta_t := (q_t(s_t, a_t)) / (pi_(theta_t)(a_t given s_t)).
+  beta_t := (q_t (s_t, a_t)) / (pi_(theta_t)(a_t given s_t)).
 $
 The update then becomes
 $
@@ -457,14 +457,14 @@ $
   & = pi_(theta_t)(a_t given s_t)
     + alpha beta_t norm(gradientTheta pi_(theta_t)(a_t given s_t))^2.
 $
-Hence, if $beta_t > 0$ (equivalently, $q_t(s_t, a_t) > 0$, since $pi_(theta_t)(a_t given s_t) > 0$), then
+Hence, if $beta_t > 0$ (equivalently, $q_t (s_t, a_t) > 0$, since $pi_(theta_t)(a_t given s_t) > 0$), then
 $
   pi_(theta_(t+1))(a_t given s_t) > pi_(theta_t)(a_t given s_t).
 $
 In words, an action with positive value becomes more likely to be selected; if $beta_t < 0$, it becomes less likely.
 
 *2.2 Automatic exploration.*
-Since $beta_t = q_t(s_t, a_t) / pi_(theta_t)(a_t given s_t)$, a larger action value increases $beta_t$, making the update stronger for that action. If an action is currently unlikely to be chosen ($pi$ is small), $beta_t$ is also larger, which encourages exploration. In this sense, policy gradient methods perform a form of automatic exploration, somewhat like an $epsilon$-greedy policy.
+Since $beta_t = q_t (s_t, a_t) / (pi_(theta_t)(a_t given s_t))$, a larger action value increases $beta_t$, making the update stronger for that action. If an action is currently unlikely to be chosen ($pi$ is small), $beta_t$ is also larger, which encourages exploration. In this sense, policy gradient methods perform a form of automatic exploration, somewhat like an $epsilon$-greedy policy.
 
 #context if chapter-appendix-enabled.get() {
   chapter-appendix(include "appendix/policy-gradient-methods.typ")
