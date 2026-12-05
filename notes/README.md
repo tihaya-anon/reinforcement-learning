@@ -20,6 +20,7 @@ notes/
     ├── temporal-difference-learning.typ
     ├── deep-q-learning.typ
     ├── policy-gradient-methods.typ
+    ├── actor-critic.typ
     ├── appendix/             # appendix snippets owned by individual chapters
     │   ├── bellman-equation.typ
     │   └── policy-gradient-methods.typ

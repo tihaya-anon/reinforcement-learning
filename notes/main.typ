@@ -23,6 +23,7 @@
 #include "chapters/temporal-difference-learning.typ"
 #include "chapters/deep-q-learning.typ"
 #include "chapters/policy-gradient-methods.typ"
+#include "chapters/actor-critic.typ"
 
 #pagebreak()
 #include "chapters/appendix.typ"
