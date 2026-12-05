@@ -28,7 +28,7 @@
 # - `rl_labs/algorithms.py` contains shared action-value and policy helpers.
 # - `rl_labs/plotting.py` contains the Plotly visualizations.
 #
-# The mathematical notation follows the TD notes. For a fixed policy $\pi$, $v_\pi(s)$ is the state value and $q_\pi(s,a)$ is the action value. The TD estimate at time $t$ is written $V_t(s)$ or $Q_t(s,a)$, and the TD error is $\delta_t = \text{target} - \text{estimate}$.
+# The mathematical notation follows the TD notes. For a fixed policy $\pi$, $v_\pi(s)$ is the state value and $q_\pi(s,a)$ is the action value. The TD estimate at time $t$ is written $v_t(s)$ or $q_t(s,a)$, and the TD error is $\delta_t = \text{target} - \text{estimate}$.
 #
 # TD methods learn from experience and do not need the model. The gridworld model is used here only to sample transitions and to compute reference values for evaluation.
 
@@ -102,7 +102,7 @@ start_state = env.state_to_idx[env.start]
 #
 # Two reference quantities are used for evaluation:
 #
-# - the optimal action values $Q^*$ and state values $V^*$, computed by value iteration;
+# - the optimal action values $q^*$ and state values $v^*$, computed by value iteration;
 # - the state value $v_\pi$ of a fixed policy, computed by solving the linear Bellman equation
 #   $$
 #   v_\pi = r_\pi + \gamma P_\pi v_\pi.
@@ -133,7 +133,7 @@ print(f"Optimal action at start: {ACTION_ARROWS[int(pi_star[start_state])]}")
 
 
 # %% [markdown]
-# For TD(0) prediction we use a fixed ε-greedy policy derived from $Q^*$ with $\epsilon = 0.3$. The exploration keeps every state visited often enough to estimate its value.
+# For TD(0) prediction we use a fixed ε-greedy policy derived from $q^*$ with $\epsilon = 0.3$. The exploration keeps every state visited often enough to estimate its value.
 
 # %%
 def epsilon_greedy_probs(Q: torch.Tensor, epsilon: float) -> torch.Tensor:
@@ -256,7 +256,7 @@ def alpha_at(episode: int, start: float, decay_episodes: int) -> float:
 # $$
 # The quantity in brackets is the TD error. When $S_{t+1}$ is terminal, no bootstrap term is added, so the target is just $R_{t+1}$.
 #
-# The implementation below follows the fixed ε-greedy policy and updates $V$ online. The reference $v_\pi$ is the exact solution of the policy's Bellman equation.
+# The implementation below follows the fixed ε-greedy policy and updates $v$ online. The reference $v_\pi$ is the exact solution of the policy's Bellman equation.
 
 # %%
 @torch.no_grad()
@@ -334,11 +334,11 @@ plot_td_prediction([td0_result]).show()
 #
 # Sarsa estimates the action value of the policy it follows. After observing $(S_t, A_t, R_{t+1}, S_{t+1}, A_{t+1})$, it applies
 # $$
-# Q(S_t,A_t) \leftarrow Q(S_t,A_t) + \alpha \left[ R_{t+1} + \gamma Q(S_{t+1},A_{t+1}) - Q(S_t,A_t) \right].
+# q(S_t,A_t) \leftarrow q(S_t,A_t) + \alpha \left[ R_{t+1} + \gamma q(S_{t+1},A_{t+1}) - q(S_t,A_t) \right].
 # $$
 # The next action $A_{t+1}$ is sampled from the same ε-greedy behavior policy, so the behavior policy and the target policy coincide: Sarsa is **on-policy**.
 #
-# The implementation improves the greedy policy implicitly by taking the argmax of $Q$ whenever a policy is needed.
+# The implementation improves the greedy policy implicitly by taking the argmax of $q$ whenever a policy is needed.
 
 # %%
 @torch.no_grad()
@@ -412,11 +412,11 @@ print(f"Sarsa: {sarsa_result.episodes} episodes, {sarsa_result.updates} updates"
 #
 # n-step Sarsa replaces the one-step target by an $n$-step return:
 # $$
-# G_{t:t+n} = R_{t+1} + \gamma R_{t+2} + \cdots + \gamma^{n-1} R_{t+n} + \gamma^n Q(S_{t+n}, A_{t+n}).
+# G_{t:t+n} = R_{t+1} + \gamma R_{t+2} + \cdots + \gamma^{n-1} R_{t+n} + \gamma^n q(S_{t+n}, A_{t+n}).
 # $$
 # The update for a state–action pair at time $\tau$ is
 # $$
-# Q(S_\tau,A_\tau) \leftarrow Q(S_\tau,A_\tau) + \alpha \left[ G_{\tau:\tau+n} - Q(S_\tau,A_\tau) \right].
+# q(S_\tau,A_\tau) \leftarrow q(S_\tau,A_\tau) + \alpha \left[ G_{\tau:\tau+n} - q(S_\tau,A_\tau) \right].
 # $$
 #
 # The implementation keeps the last $n$ transitions in lists and updates one pair at a time. If the episode terminates before $n$ steps, the return is truncated and no bootstrap term is used. With $n=1$ this reduces to Sarsa; as $n \to \infty$ it approaches Monte Carlo.
@@ -521,7 +521,7 @@ for result in n_step_results:
 #
 # Q-learning uses the maximum action value at the next state:
 # $$
-# Q(S_t,A_t) \leftarrow Q(S_t,A_t) + \alpha \left[ R_{t+1} + \gamma \max_a Q(S_{t+1},a) - Q(S_t,A_t) \right].
+# q(S_t,A_t) \leftarrow q(S_t,A_t) + \alpha \left[ R_{t+1} + \gamma \max_a q(S_{t+1},a) - q(S_t,A_t) \right].
 # $$
 # The behavior policy is still ε-greedy, but the target is the greedy policy. Since the behavior and target policies can differ, Q-learning is **off-policy**.
 
@@ -602,7 +602,7 @@ print(f"Q-learning: {q_result.episodes} episodes, {q_result.updates} updates")
 # - total episodes;
 # - total updates (one per observed transition);
 # - wall-clock time;
-# - maximum Q error against $Q^*$;
+# - maximum Q error against $q^*$;
 # - fraction of states whose greedy action is optimal (ties count as correct).
 #
 # The Q error is a maximum over all state–action pairs, including pairs that are rarely visited. The optimal-action fraction is often the more useful measure of control performance.
@@ -631,7 +631,7 @@ display(Markdown(control_table(control_results, Q_star, V_star, env)))
 # %% [markdown]
 # ### Learning curves
 #
-# The left panel shows $\|Q - Q^*\|_\infty$ against episodes. The right panel shows the fraction of states whose greedy action is optimal. The n-step curves are noisier because their targets sum several random rewards; larger $n$ increases variance but propagates reward information faster.
+# The left panel shows $\|q - q^*\|_\infty$ against episodes. The right panel shows the fraction of states whose greedy action is optimal. The n-step curves are noisier because their targets sum several random rewards; larger $n$ increases variance but propagates reward information faster.
 
 # %%
 plot_mc_learning([sarsa_result, *n_step_results, q_result]).show()
@@ -640,7 +640,7 @@ plot_mc_learning([sarsa_result, *n_step_results, q_result]).show()
 # %% [markdown]
 # ### Learned values and greedy policies
 #
-# The heatmaps show the greedy value $\max_a Q(s,a)$ and the corresponding action. ★ marks the terminal state, S marks the start, and dark cells are obstacles.
+# The heatmaps show the greedy value $\max_a q(s,a)$ and the corresponding action. ★ marks the terminal state, S marks the start, and dark cells are obstacles.
 
 # %%
 plot_value_policy(
