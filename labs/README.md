@@ -54,7 +54,7 @@ uv run jupytext --to notebook --execute notebooks/temporal_difference.py
 
 ## Structure
 
-```
+```sh
 labs/
 ├── rl_labs/                  # shared, importable code
 │   ├── __init__.py
