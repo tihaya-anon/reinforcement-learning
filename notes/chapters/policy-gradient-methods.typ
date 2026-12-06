@@ -401,7 +401,7 @@ $
   theta_(t+1)
   = theta_t + alpha gradientTheta ln pi_(theta_t) (a_t given s_t) actionValue(s_t, a_t).
 $
-Since $actionValue$ is also unknown, we replace it with an estimate $q_t (s_t, a_t)$:
+Since $actionValue(s_t, a_t, policy: pi)$ is also unknown, we replace it with an estimate $q_t (s_t, a_t)$:
 $
   theta_(t+1)
   = theta_t + alpha gradientTheta ln pi_(theta_t) (a_t given s_t) q_t (s_t, a_t).
@@ -451,11 +451,10 @@ $
 *2.1 Effect on the action probability.*
 For sufficiently small $theta_(t+1) - theta_t$, a first-order Taylor expansion gives
 $
-  pi_(theta_(t+1))(a_t given s_t)
-  & approx pi_(theta_t)(a_t given s_t)
-    + (gradientTheta pi_(theta_t)(a_t given s_t))^T (theta_(t+1) - theta_t) \
-  & = pi_(theta_t)(a_t given s_t)
-    + alpha beta_t norm(gradientTheta pi_(theta_t)(a_t given s_t))^2.
+  pi_(theta_(t+1))(a_t given s_t) & approx pi_(theta_t)(a_t given s_t)
+                                    + (gradientTheta pi_(theta_t)(a_t given s_t))^T (theta_(t+1) - theta_t) \
+                                  & = pi_(theta_t)(a_t given s_t)
+                                    + alpha beta_t norm(gradientTheta pi_(theta_t)(a_t given s_t))^2.
 $
 Hence, if $beta_t > 0$ (equivalently, $q_t (s_t, a_t) > 0$, since $pi_(theta_t)(a_t given s_t) > 0$), then
 $
