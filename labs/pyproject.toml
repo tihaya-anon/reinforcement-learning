@@ -1,7 +1,7 @@
 [project]
 name = "labs"
 version = "0.1.0"
-description = "Tabular reinforcement-learning labs with Jupyter, PyTorch, and Plotly"
+description = "Reinforcement-learning labs with Jupyter, PyTorch, and Plotly"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

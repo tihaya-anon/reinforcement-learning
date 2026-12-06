@@ -268,8 +268,8 @@ def plot_convergence(
         fig.add_hline(
             y=1e-8,
             line=dict(color=PALETTE["muted"], dash="dot", width=1),
-            row=1,
-            col=col,
+            row=1,  # pyright: ignore[reportArgumentType]
+            col=col,  # pyright: ignore[reportArgumentType]
             annotation_text="tol = 1e-8",
             annotation_position="top left",
             annotation_font=dict(size=9, color=PALETTE["muted"]),
@@ -516,6 +516,187 @@ def plot_td_prediction(results: list) -> go.Figure:
         margin=dict(l=70, r=20, t=40, b=90),
         hovermode="x unified",
         legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
+        font=dict(family="Inter, system-ui, sans-serif", color=PALETTE["ink"]),
+    )
+    return fig
+
+
+def plot_policy_learning(
+    results: list,
+    optimal_start_value: float | None = None,
+) -> go.Figure:
+    """Policy-value and optimal-action curves for policy-gradient methods."""
+    fig = make_subplots(
+        rows=1,
+        cols=2,
+        subplot_titles=(
+            "Policy value at start",
+            "Optimal actions vs. episodes",
+        ),
+        horizontal_spacing=0.10,
+    )
+
+    colors = [PALETTE["key"], PALETTE["warm"], "#d97706", PALETTE["muted"], "#7c3aed"]
+    for i, res in enumerate(results):
+        color = colors[i % len(colors)]
+        fig.add_trace(
+            go.Scatter(
+                x=res.episode_index,
+                y=res.eval_returns,
+                mode="lines+markers",
+                name=res.name,
+                line=dict(color=color, width=2.0),
+                marker=dict(size=4),
+            ),
+            row=1,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=res.episode_index,
+                y=res.opt_fracs,
+                mode="lines+markers",
+                name=res.name,
+                line=dict(color=color, width=2.0),
+                marker=dict(size=4),
+                showlegend=False,
+            ),
+            row=1,
+            col=2,
+        )
+
+    if optimal_start_value is not None:
+        fig.add_hline(
+            y=optimal_start_value,
+            line=dict(color=PALETTE["muted"], dash="dot", width=1.2),
+            annotation_text="optimal",
+            annotation_position="top left",
+            annotation_font=dict(size=9, color=PALETTE["muted"]),
+            row=1,  # pyright: ignore[reportArgumentType]
+            col=1,  # pyright: ignore[reportArgumentType]
+        )
+
+    fig.update_yaxes(title_text="Expected return", gridcolor=PALETTE["rule"], row=1, col=1)
+    fig.update_yaxes(
+        title_text="Optimal action fraction",
+        tickformat=".0%",
+        range=[0, 1.02],
+        gridcolor=PALETTE["rule"],
+        row=1,
+        col=2,
+    )
+    fig.update_xaxes(title_text="Episodes", gridcolor=PALETTE["rule"], row=1, col=1)
+    fig.update_xaxes(title_text="Episodes", gridcolor=PALETTE["rule"], row=1, col=2)
+    fig.update_layout(
+        template="plotly_white",
+        height=470,
+        width=1150,
+        margin=dict(l=70, r=20, t=60, b=120),
+        legend=dict(orientation="h", yanchor="top", y=-0.24, xanchor="center", x=0.5),
+        hovermode="x unified",
+        font=dict(family="Inter, system-ui, sans-serif", color=PALETTE["ink"]),
+    )
+    return fig
+
+
+def plot_loss_curve(results: list, title: str = "TD loss") -> go.Figure:
+    """Training-loss curves for deep value-based methods."""
+    fig = go.Figure()
+    colors = [PALETTE["key"], PALETTE["warm"], "#d97706", PALETTE["muted"]]
+
+    for i, res in enumerate(results):
+        fig.add_trace(
+            go.Scatter(
+                x=res.loss_index,
+                y=res.losses,
+                mode="lines",
+                name=res.name,
+                line=dict(color=colors[i % len(colors)], width=1.8),
+            )
+        )
+
+    fig.update_yaxes(
+        type="log",
+        exponentformat="power",
+        title_text=title,
+        gridcolor=PALETTE["rule"],
+    )
+    fig.update_xaxes(title_text="Gradient steps", gridcolor=PALETTE["rule"])
+    fig.update_layout(
+        template="plotly_white",
+        height=420,
+        width=900,
+        margin=dict(l=70, r=20, t=40, b=90),
+        hovermode="x unified",
+        legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
+        font=dict(family="Inter, system-ui, sans-serif", color=PALETTE["ink"]),
+    )
+    return fig
+
+
+def plot_robbins_monro(results: list, true_value: float = 0.0) -> go.Figure:
+    """Mean estimate and error curves for Robbins–Monro step-size schedules."""
+    fig = make_subplots(
+        rows=1,
+        cols=2,
+        subplot_titles=("Mean estimate", "Mean absolute error"),
+        horizontal_spacing=0.10,
+    )
+    colors = [PALETTE["key"], PALETTE["warm"], "#d97706", PALETTE["muted"]]
+
+    for i, res in enumerate(results):
+        color = colors[i % len(colors)]
+        fig.add_trace(
+            go.Scatter(
+                x=res.iterations,
+                y=res.mean_path,
+                mode="lines",
+                name=res.name,
+                line=dict(color=color, width=2.0),
+            ),
+            row=1,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=res.iterations,
+                y=np.maximum(np.asarray(res.mean_error), 1e-12),
+                mode="lines",
+                name=res.name,
+                line=dict(color=color, width=2.0),
+                showlegend=False,
+            ),
+            row=1,
+            col=2,
+        )
+
+    fig.add_hline(
+        y=true_value,
+        line=dict(color=PALETTE["muted"], dash="dot", width=1.2),
+        annotation_text="true value",
+        annotation_position="top left",
+        annotation_font=dict(size=9, color=PALETTE["muted"]),
+        row=1,  # pyright: ignore[reportArgumentType]
+        col=1,  # pyright: ignore[reportArgumentType]
+    )
+    fig.update_yaxes(title_text="estimate", gridcolor=PALETTE["rule"], row=1, col=1)
+    fig.update_yaxes(
+        type="log",
+        exponentformat="power",
+        title_text="|estimate - true value|",
+        gridcolor=PALETTE["rule"],
+        row=1,
+        col=2,
+    )
+    fig.update_xaxes(title_text="Iteration", gridcolor=PALETTE["rule"], row=1, col=1)
+    fig.update_xaxes(title_text="Iteration", gridcolor=PALETTE["rule"], row=1, col=2)
+    fig.update_layout(
+        template="plotly_white",
+        height=450,
+        width=1050,
+        margin=dict(l=60, r=20, t=60, b=100),
+        legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
+        hovermode="x unified",
         font=dict(family="Inter, system-ui, sans-serif", color=PALETTE["ink"]),
     )
     return fig
