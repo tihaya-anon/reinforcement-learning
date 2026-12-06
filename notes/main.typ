@@ -24,6 +24,7 @@
 #include "chapters/deep-q-learning.typ"
 #include "chapters/policy-gradient-methods.typ"
 #include "chapters/actor-critic.typ"
+#include "chapters/generalized-advantage-estimation.typ"
 
 #pagebreak()
 #include "chapters/appendix.typ"

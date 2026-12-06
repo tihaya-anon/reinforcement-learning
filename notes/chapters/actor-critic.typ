@@ -65,7 +65,7 @@ $
 $
 which depends only on the state. The resulting quantity
 $
-  key(actionValue(S, A) - stateValue(S))
+  key(A_pi (S, A) = actionValue(S, A) - stateValue(S))
 $
 is called the #key("advantage function"): it measures how much better action $A$ is than the average action at state $S$.
 

@@ -12,3 +12,4 @@
 
 #include "appendix/bellman-equation.typ"
 #include "appendix/policy-gradient-methods.typ"
+#include "appendix/generalized-advantage-estimation.typ"

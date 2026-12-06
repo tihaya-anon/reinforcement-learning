@@ -21,9 +21,11 @@ notes/
     ├── deep-q-learning.typ
     ├── policy-gradient-methods.typ
     ├── actor-critic.typ
+    ├── generalized-advantage-estimation.typ
     ├── appendix/             # appendix snippets owned by individual chapters
     │   ├── bellman-equation.typ
-    │   └── policy-gradient-methods.typ
+    │   ├── policy-gradient-methods.typ
+    │   └── generalized-advantage-estimation.typ
     └── appendix.typ          # combined appendix used by main.typ
 ```
 
