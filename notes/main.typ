@@ -25,6 +25,7 @@
 #include "chapters/policy-gradient-methods.typ"
 #include "chapters/actor-critic.typ"
 #include "chapters/generalized-advantage-estimation.typ"
+#include "chapters/proximal-policy-optimization.typ"
 
 #pagebreak()
 #include "chapters/appendix.typ"

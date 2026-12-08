@@ -22,6 +22,7 @@ notes/
     ├── policy-gradient-methods.typ
     ├── actor-critic.typ
     ├── generalized-advantage-estimation.typ
+    ├── proximal-policy-optimization.typ
     ├── appendix/             # appendix snippets owned by individual chapters
     │   ├── bellman-equation.typ
     │   ├── policy-gradient-methods.typ
