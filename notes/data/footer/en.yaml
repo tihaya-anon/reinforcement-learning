@@ -1,5 +1,6 @@
 brand:
   name: Reinforcement Learning Notes
+  logo: /icons/logo.svg
   tagline: A mathematical introduction to reinforcement learning.
   slogan: From MDPs and Bellman equations to PPO and RLHF.
 columns:
