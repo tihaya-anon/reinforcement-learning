@@ -151,7 +151,8 @@ $ <eq:pg-u>
 and
 $
   sum_(a in cal(A)) ptas sum_(s' in cal(S)) p(s' given s,a) gradientTheta stateValue(s')
-  = sum_(s' in cal(S)) p(s' given s) gradientTheta stateValue(s') = sum_(s' in cal(S)) [P_pi]_(s, s') gradientTheta stateValue(s').
+  &= sum_(s' in cal(S)) p(s' given s) gradientTheta stateValue(s') \
+  &= sum_(s' in cal(S)) [P_pi]_(s, s') gradientTheta stateValue(s').
 $ <eq:pg-pi-transition>
 Then @eq:pg-state-value-substituted becomes
 $
