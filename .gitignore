@@ -1,3 +1,4 @@
 notes/**/*.pdf
 lectures/
 !lectures/.gitkeep
+.hugo_cache/

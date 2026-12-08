@@ -1,0 +1,18 @@
+brand:
+  name: Reinforcement Learning Notes
+  tagline: A mathematical introduction to reinforcement learning.
+  slogan: From MDPs and Bellman equations to PPO and RLHF.
+columns:
+  - title: Read
+    links:
+      - { label: Start reading, url: /ch01/ }
+      - { label: Contents, url: /toc/ }
+      - { label: Print the whole book, url: /_print/ }
+  - title: Reference
+    links:
+      - { label: Glossary, url: /glossary/ }
+      - { label: Appendix, url: /appendix/ }
+  - title: Project
+    links:
+      - { label: GitHub, url: 'https://github.com/tihaya-anon/reinforcement-learning', external: true }
+      - { label: OINK, url: 'https://oink.pgsty.com', external: true }

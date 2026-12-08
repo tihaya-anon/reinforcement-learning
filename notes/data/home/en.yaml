@@ -1,0 +1,37 @@
+sections: [hero, cards, cta]
+
+hero:
+  align: center
+  eyebrow: Reinforcement Learning
+  title_lines:
+    - words: [{ text: Reinforcement Learning }]
+    - words: [{ text: 'Notes' }]
+  lead: A mathematical introduction to reinforcement learning, from MDPs and Bellman equations to PPO and RLHF.
+  actions:
+    - { label: Start reading, url: preface/, icon: fa-solid fa-book-open, style: primary }
+    - { label: Contents, url: toc/, icon: fa-solid fa-list, style: ghost }
+    - { label: Print the whole book, url: _print/, icon: fa-solid fa-print, style: ghost }
+
+cards:
+  title: What’s inside
+  columns: 3
+  items:
+    - title: Foundations
+      desc: MDPs, returns, Bellman equations, dynamic programming, Monte Carlo, and temporal-difference learning.
+      icon: fa-solid fa-layer-group
+      url: ch01/
+    - title: Value-based methods
+      desc: Sarsa, Q-learning, and deep Q-learning with replay and target networks.
+      icon: fa-solid fa-chart-line
+      url: ch07/
+    - title: Policy-gradient methods
+      desc: REINFORCE, actor-critic, GAE, PPO, and PPO for RLHF.
+      icon: fa-solid fa-arrow-trend-up
+      url: ch09/
+
+cta:
+  title: Read the book in order.
+  text: Start from the preface, or open the contents and jump to a chapter.
+  label: Start reading
+  url: preface/
+  style: primary

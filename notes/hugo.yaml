@@ -1,0 +1,110 @@
+baseURL: 'https://tihaya-anon.github.io/reinforcement-learning/'
+title: 'Reinforcement Learning Notes'
+defaultContentLanguage: en
+enableRobotsTXT: true
+
+languages:
+  en:
+    label: English
+    locale: en-US
+    weight: 1
+    title: 'Reinforcement Learning Notes'
+    params:
+      description: 'A mathematical introduction to reinforcement learning, from MDPs and Bellman equations to PPO and RLHF.'
+    menus:
+      main:
+        - identifier: read
+          name: Read
+          pageRef: /ch01
+          weight: 10
+          params: { icon: fa-solid fa-book-open }
+        - identifier: toc
+          name: Contents
+          pageRef: /toc
+          weight: 20
+          params: { icon: fa-solid fa-list }
+        - identifier: glossary
+          name: Glossary
+          pageRef: /glossary
+          weight: 60
+          params: { icon: fa-solid fa-spell-check }
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+    parser:
+      attribute:
+        block: true
+      wrapStandAloneImageWithinParagraph: false
+    extensions:
+      footnote: true
+      linkify: true
+      table: true
+      taskList: true
+      typographer: true
+      passthrough:
+        enable: true
+        delimiters:
+          block:
+            - ['\[', '\]']
+            - ['$$', '$$']
+          inline:
+            - ['\(', '\)']
+  highlight:
+    noClasses: false
+  tableOfContents:
+    startLevel: 2
+    endLevel: 4
+
+outputs:
+  home: [HTML, print, markdown, LLMS, BookManifest]
+  page: [HTML, markdown]
+  section: [HTML, RSS, print, markdown]
+
+params:
+  description: 'A mathematical introduction to reinforcement learning, from MDPs and Bellman equations to PPO and RLHF.'
+  author: tihaya-anon
+  repo:
+    url: 'https://github.com/tihaya-anon/reinforcement-learning'
+    branch: main
+    subdir: notes
+  copyright:
+    authors: '[tihaya-anon](https://github.com/tihaya-anon)'
+    from_year: 2026
+    to_year: present
+  offline_search: true
+  offline_search_index: content
+  offline_search_summary_length: 120
+  page_width: normal
+  reading_width: normal
+  print:
+    toc: true
+  ui:
+    preset: paper
+    preset_menu: [paper, slate, github, ink, news, terminal]
+    dark_mode: true
+    sidebar_menu_foldable: true
+    sidebar_headings: 2
+    sidebar_root_enabled: false
+    sidebar_root_menu: false
+    quick_links: [read, toc, glossary]
+    pager_types: [book]
+    book_draft_banner: false
+    image_zoom: true
+    command_palette:
+      commands:
+        - id: start_reading
+          title: Start reading
+          description: Open the first chapter of the book.
+          url: /ch01/
+          icon: fa-solid fa-book-open
+          keywords: [read, start, chapter, book]
+        - id: print_book
+          title: Print the whole book
+          description: Open the whole-book print view and save it as a PDF.
+          url: /_print/
+          icon: fa-solid fa-print
+          keywords: [print, pdf, whole, book]
+
+theme: oink
