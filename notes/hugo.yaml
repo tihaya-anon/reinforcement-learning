@@ -86,7 +86,7 @@ params:
     dark_mode: true
     sidebar_menu_foldable: true
     sidebar_headings: 2
-    sidebar_root_enabled: false
+    sidebar_root_enabled: true
     sidebar_root_menu: false
     quick_links: [read, toc, glossary]
     pager_types: [book]

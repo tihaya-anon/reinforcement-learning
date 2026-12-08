@@ -204,7 +204,79 @@ $$
 $$
 {#eq-12-12 num="12-12"}
 
-{{< fig src="/images/ppo-clip.svg" num="12-1" alt="Clipped objective versus advantage" caption="Clipped objective vs advantage A. Solid: clipped; dashed: unclipped; shaded: amount removed by clipping." />}}
+{{< fig num="12-1" caption="Clipped objective vs advantage A. Solid: clipped objective; dashed: unclipped rho A. The gap between each pair is the amount removed by clipping." >}}
+```echarts {height="340px" class="d-print-none"}
+aria:
+  enabled: true
+  label:
+    description: "Clipped and unclipped PPO objective as a function of advantage A, for rho = 0.2 and rho = 1.8."
+tooltip:
+  trigger: axis
+legend:
+  bottom: 0
+  data: ["ρ = 0.2, clipped", "ρ = 0.2, unclipped", "ρ = 1.8, clipped", "ρ = 1.8, unclipped"]
+grid:
+  left: 56
+  right: 24
+  top: 32
+  bottom: 56
+xAxis:
+  type: value
+  name: A
+  min: -0.9
+  max: 0.9
+  axisLine:
+    onZero: true
+yAxis:
+  type: value
+  name: g(A)
+  min: -1.7
+  max: 1.7
+  axisLine:
+    onZero: true
+series:
+  - name: "ρ = 0.2, clipped"
+    type: line
+    symbol: none
+    data: [[-0.9, -0.72], [0, 0], [0.9, 0.18]]
+    lineStyle:
+      color: "#3b82f6"
+      width: 2
+    itemStyle:
+      color: "#3b82f6"
+  - name: "ρ = 0.2, unclipped"
+    type: line
+    symbol: none
+    data: [[-0.9, -0.18], [0.9, 0.18]]
+    lineStyle:
+      color: "#3b82f6"
+      width: 1
+      type: dashed
+    itemStyle:
+      color: "#3b82f6"
+  - name: "ρ = 1.8, clipped"
+    type: line
+    symbol: none
+    data: [[-0.9, -1.62], [0, 0], [0.9, 1.08]]
+    lineStyle:
+      color: "#f59e0b"
+      width: 2
+    itemStyle:
+      color: "#f59e0b"
+  - name: "ρ = 1.8, unclipped"
+    type: line
+    symbol: none
+    data: [[-0.9, -1.62], [0.9, 1.62]]
+    lineStyle:
+      color: "#f59e0b"
+      width: 1
+      type: dashed
+    itemStyle:
+      color: "#f59e0b"
+```
+
+<img src="/images/ppo-clip.svg" alt="Clipped objective versus advantage" class="d-none d-print-block" />
+{{< /fig >}}
 
 Thus:
 
