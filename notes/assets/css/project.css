@@ -1,0 +1,7 @@
+@media print {
+  /* The ECharts fence is interactive on screen; print uses the static fallback image. */
+  .td-echarts-source,
+  .td-echarts {
+    display: none !important;
+  }
+}
