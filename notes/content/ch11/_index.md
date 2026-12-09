@@ -111,16 +111,16 @@ The first is the TD(0) advantage used by A2C; the second is the Monte Carlo adva
 
 > [!NOTE] The case \(\lambda = 0\)
 > The factor \(1 - \lambda\) normalizes the weights; it is not an extra factor that makes the whole expression vanish. At \(\lambda = 0\), the weights have the limiting values
-> $$
-> w_1 = \lim_{\lambda \longrightarrow 0} (1 - \lambda) = 1,
-> \quad
-> w_n = \lim_{\lambda \longrightarrow 0} (1 - \lambda) \lambda^{n-1} = 0 \quad (n \ge 2).
-> $$
-> Hence only the \(n = 1\) term survives, and
-> $$
-> \hat{A}_t^{\text{GAE}(\gamma, 0)} = \hat{A}_t^{(1)} = \delta_t.
-> $$
-> The advantage is therefore the one-step TD advantage, not zero. This is exactly the advantage estimate used by A2C.
+> \(w_1 = \lim_{\lambda \to 0} (1 - \lambda) = 1\)
+> and
+> \(w_n = \lim_{\lambda \to 0} (1 - \lambda) \lambda^{n-1} = 0\) for \(n \ge 2\).
+> Hence only the \(n = 1\) term survives.
+
+$$
+\hat{A}_t^{\text{GAE}(\gamma, 0)} = \hat{A}_t^{(1)} = \delta_t.
+$$
+
+The advantage is therefore the one-step TD advantage, not zero. This is exactly the advantage estimate used by A2C.
 
 ### Recursive Computation
 
