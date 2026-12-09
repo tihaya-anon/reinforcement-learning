@@ -291,12 +291,12 @@ The clip range is usually small, for example \(\epsilon = 0.2\). The clipped reg
 {{< eg num="12-1" caption="PPO-Clip (Actor-Critic)." >}}
 1. *Initialization:* policy \(\pi_\theta(a \mid s)\) with parameter \(\theta\); state-value function \(v_w(s)\) with parameter \(w\); discount factor \(\gamma \in (0, 1)\); GAE parameter \(\lambda\); clip range \(\epsilon\); learning rates \(\alpha_\theta, \alpha_w > 0\); number of epochs \(K\).
 2. *For each iteration:*
-   - *Rollout:* run the old policy \(\pi_{\theta_{\text{old}}}\) to collect trajectories. Store the states \(s_t\), actions \(a_t\), rewards \(r_{t+1}\), and old log-probabilities \(\ln \pi_{\theta_{\text{old}}}(a_t \mid s_t)\).
+   - *Rollout:* run the old policy \(\pi_{\text{old}}\) to collect trajectories. Store the states \(s_t\), actions \(a_t\), rewards \(r_{t+1}\), and old log-probabilities \(\ln \pi_{\text{old}}(a_t \mid s_t)\).
    - *Targets:* compute the returns \(R_t\) and the advantages \(\hat{A}_t\), for example with GAE.
    - *Optimization:* for \(K\) epochs, iterate over minibatches of the collected data:
      - Compute the ratio
        $$
-       \rho_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\text{old}}}(a_t \mid s_t)}.
+       \rho_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\text{old}}(a_t \mid s_t)}.
        $$
      - *Actor update:* update \(\theta\) in the direction of the gradient of \(L^{\text{CLIP}}(\theta)\).
      - *Critic update:* update \(w\) to reduce the squared error

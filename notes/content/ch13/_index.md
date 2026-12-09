@@ -233,13 +233,13 @@ $$
 {{< eg num="13-1" caption="PPO for RLHF." >}}
 1. *Initialization:* policy \(\pi_\theta\) initialized from the SFT model; reference policy \(\pi_{\text{ref}}\) as a frozen copy of \(\pi_{\text{SFT}}\); reward model \(R_\psi\); value function \(v_w\); KL coefficient \(\beta\); clip range \(\epsilon\); discount factor \(\gamma\); GAE parameter \(\lambda\); learning rates \(\alpha_\theta, \alpha_w > 0\); number of epochs \(K\).
 2. *For each iteration:*
-   - *Rollout:* sample prompts \(x \sim \mathcal{D}\) and generate responses \(y \sim \pi_{\theta_{\text{old}}}\). Store the tokens \(y_t\), states \(s_t\), and old log-probabilities \(\ln \pi_{\theta_{\text{old}}}(y_t \mid s_t)\).
+   - *Rollout:* sample prompts \(x \sim \mathcal{D}\) and generate responses \(y \sim \pi_{\text{old}}\). Store the tokens \(y_t\), states \(s_t\), and old log-probabilities \(\ln \pi_{\text{old}}(y_t \mid s_t)\).
    - *Token rewards:* compute \(r_t\) using the reward model and the KL penalty to \(\pi_{\text{ref}}\).
    - *Advantages:* compute the returns \(G_t\) and the advantages \(\hat{A}_t\) with \(v_w\), for example using GAE.
    - *Optimization:* for \(K\) epochs, iterate over minibatches of the collected data:
      - Compute the ratio
        $$
-       \rho_t (\theta) = \frac{\pi_\theta (y_t \mid s_t)}{\pi_{\theta_{\text{old}}} (y_t \mid s_t)}.
+       \rho_t (\theta) = \frac{\pi_\theta (y_t \mid s_t)}{\pi_{\text{old}} (y_t \mid s_t)}.
        $$
      - *Actor update:* update \(\theta\) in the direction of the gradient of \(L^{\text{CLIP}} (\theta)\).
      - *Critic update:* update \(w\) to reduce \(L^V (w)\).

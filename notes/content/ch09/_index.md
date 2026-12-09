@@ -13,7 +13,7 @@ J(w) = \mathbb{E}[(R + \gamma \max_{a'} q_w(S',a') - q_w(S,A))^2],
 $$
 {#eq-9-1 num="9-1"}
 
-and try to minimize the difference between \(R + \gamma \max_{a'} q_w(S',a')\) and \(q_w(S,A)\). The goal of deep Q-learning is to approximate a function that gives us the action values. Recall the goal of RL: we want to find a policy that is good enough. With the help of action values (the q-function), a good policy chooses, in every state, the action with the highest action value. What if we define some metrics that measure how good a policy is? Then we can use machine learning to optimize that metric (or, equivalently, minimize the "loss" — minus the metric).
+and try to minimize the difference between \(R + \gamma \max_{a'} q_w(S',a')\) and \(q_w(S,A)\). The goal of deep Q-learning is to approximate a function that gives us the action values. Recall the goal of RL: we want to find a policy that is good enough. With the help of action values (the action-value function), a good policy chooses, in every state, the action with the highest action value. What if we define some metrics that measure how good a policy is? Then we can use machine learning to optimize that metric (or, equivalently, minimize the "loss" — minus the metric).
 
 ## Metric 1: Average State Value
 
@@ -140,8 +140,8 @@ Now it is time to derive the gradients of these metrics.
 
 $$
 \begin{aligned}
-\nabla_\theta v_\pi(s) &= \sum_{s' \in \mathcal{S}} \operatorname{Pr}_\pi(s' \mid s) \sum_{a \in \mathcal{A}} \nabla_\theta \pi_\theta(a \mid s') q_\pi(s',a) \\
-\operatorname{Pr}_\pi(s' \mid s) &= \sum_{k=0}^\infty \gamma^k [P_\pi^k]_{(s,s')} = [(I - \gamma P_\pi)^{-1}]_{(s,s')}
+\nabla_\theta v_\pi(s) &= \sum_{s' \in \mathcal{S}} \Pr_\pi(s' \mid s) \sum_{a \in \mathcal{A}} \nabla_\theta \pi_\theta(a \mid s') q_\pi(s',a) \\
+\Pr_\pi(s' \mid s) &= \sum_{k=0}^\infty \gamma^k [P_\pi^k]_{(s,s')} = [(I - \gamma P_\pi)^{-1}]_{(s,s')}
 \end{aligned}
 $$
 {#eq-9-15 num="9-15"}
@@ -230,7 +230,7 @@ Putting the elementwise form back,
 $$
 \begin{aligned}
 \nabla_\theta v_\pi(s) &= \sum_{s' \in \mathcal{S}} [(I - \gamma P_\pi)^{-1}]_{(s,s')} u(s') \\
-&= \sum_{s' \in \mathcal{S}} \operatorname{Pr}_\pi(s' \mid s) \sum_{a \in \mathcal{A}} \nabla_\theta \pi_\theta(a \mid s') q_\pi(s',a).
+&= \sum_{s' \in \mathcal{S}} \Pr_\pi(s' \mid s) \sum_{a \in \mathcal{A}} \nabla_\theta \pi_\theta(a \mid s') q_\pi(s',a).
 \end{aligned}
 $$
 {#eq-9-25 num="9-25"}
@@ -249,7 +249,7 @@ $$
 where \(S \sim \rho_\pi\) and \(A \sim \pi_\theta(A \mid S)\), with
 
 $$
-\rho_\pi(s) = \sum_{s' \in \mathcal{S}} d_0(s') \operatorname{Pr}_\pi(s \mid s').
+\rho_\pi(s) = \sum_{s' \in \mathcal{S}} d_0(s') \Pr_\pi(s \mid s').
 $$
 {#eq-9-27 num="9-27"}
 
@@ -266,8 +266,8 @@ We have already obtained \(\nabla_\theta v_\pi(s)\) above, so
 
 $$
 \begin{aligned}
-\nabla_\theta \bar{v}_\pi^0 &= \sum_{s \in \mathcal{S}} d_0(s) \sum_{s' \in \mathcal{S}} \operatorname{Pr}_\pi(s' \mid s) \sum_{a \in \mathcal{A}} \nabla_\theta \pi_\theta(a \mid s') q_\pi(s',a) \\
-&= \sum_{s' \in \mathcal{S}} \left(\sum_{s \in \mathcal{S}} d_0(s) \operatorname{Pr}_\pi(s' \mid s)\right) \sum_{a \in \mathcal{A}} \nabla_\theta \pi_\theta(a \mid s') q_\pi(s',a) \\
+\nabla_\theta \bar{v}_\pi^0 &= \sum_{s \in \mathcal{S}} d_0(s) \sum_{s' \in \mathcal{S}} \Pr_\pi(s' \mid s) \sum_{a \in \mathcal{A}} \nabla_\theta \pi_\theta(a \mid s') q_\pi(s',a) \\
+&= \sum_{s' \in \mathcal{S}} \left(\sum_{s \in \mathcal{S}} d_0(s) \Pr_\pi(s' \mid s)\right) \sum_{a \in \mathcal{A}} \nabla_\theta \pi_\theta(a \mid s') q_\pi(s',a) \\
 &= \sum_{s' \in \mathcal{S}} \rho_\pi(s') \sum_{a \in \mathcal{A}} \nabla_\theta \pi_\theta(a \mid s') q_\pi(s',a) \\
 &= \sum_{s \in \mathcal{S}} \rho_\pi(s) \sum_{a \in \mathcal{A}} \nabla_\theta \pi_\theta(a \mid s) q_\pi(s,a) \quad (\text{change } s' \text{ to } s) \\
 &= \sum_{s \in \mathcal{S}} \rho_\pi(s) \sum_{a \in \mathcal{A}} \pi_\theta(a \mid s) \nabla_\theta \ln \pi_\theta(a \mid s) q_\pi(s,a) \\

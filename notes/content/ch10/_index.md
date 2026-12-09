@@ -130,7 +130,7 @@ This substitution also reduces the number of networks: we only need \(v_w (s)\),
 
 ## Off-Policy Actor-Critic
 
-The policy gradient is on-policy because its expectation is taken with \(A \sim \pi_\theta\). Importance sampling allows samples from a behavior policy \(\beta\) to be used to estimate an expectation under a target policy \(\pi\).
+The policy gradient is on-policy because its expectation is taken with \(A \sim \pi_\theta\). Importance sampling allows samples from a behavior policy \(\pi_b\) to be used to estimate an expectation under a target policy \(\pi\).
 
 ### Importance Sampling
 
@@ -168,16 +168,16 @@ $$
 \begin{aligned}
 \nabla_\theta J(\theta)
 & = \mathbb{E}_{S \sim \eta, A \sim \pi}[\nabla_\theta \ln \pi_\theta (A \mid S) q_\pi(S, A)] \\
-& = \mathbb{E}_{S \sim \eta, A \sim \beta}\left[\frac{\pi_\theta (A \mid S)}{\beta (A \mid S)} \nabla_\theta \ln \pi_\theta (A \mid S) q_\pi(S, A)\right],
+& = \mathbb{E}_{S \sim \eta, A \sim \pi_b}\left[\frac{\pi_\theta (A \mid S)}{\pi_b (A \mid S)} \nabla_\theta \ln \pi_\theta (A \mid S) q_\pi(S, A)\right],
 \end{aligned}
 $$
 
-where \(\pi\) is the target policy and \(\beta\) is the behavior policy. The identity holds provided \(\beta(a \mid s) > 0\) whenever \(\pi_\theta (a \mid s) > 0\). The corresponding off-policy actor-critic algorithm is:
+where \(\pi\) is the target policy and \(\pi_b\) is the behavior policy. The identity holds provided \(\pi_b(a \mid s) > 0\) whenever \(\pi_\theta (a \mid s) > 0\). The corresponding off-policy actor-critic algorithm is:
 
 {{< eg num="10-3" caption="Off-Policy Actor-Critic." >}}
-1. *Initialization:* behavior policy \(\beta (a \mid s)\); target policy \(\pi_\theta (a \mid s)\) with parameter \(\theta\); state-value function \(v_w (s)\) with parameter \(w\); discount factor \(\gamma \in (0, 1)\); learning rates \(\alpha_\theta, \alpha_w > 0\).
+1. *Initialization:* behavior policy \(\pi_b (a \mid s)\); target policy \(\pi_\theta (a \mid s)\) with parameter \(\theta\); state-value function \(v_w (s)\) with parameter \(w\); discount factor \(\gamma \in (0, 1)\); learning rates \(\alpha_\theta, \alpha_w > 0\).
 2. *For each episode:*
-   - At state \(s_t\), sample \(a_t \sim \beta (a \mid s_t)\) and observe \(r_{t+1}\) and \(s_{t+1}\).
+   - At state \(s_t\), sample \(a_t \sim \pi_b (a \mid s_t)\) and observe \(r_{t+1}\) and \(s_{t+1}\).
    - *Advantage (TD error):*
      $$
      \delta_t = r_{t+1} + \gamma v_{w_t}(s_{t+1}) - v_{w_t}(s_t).
@@ -185,11 +185,11 @@ where \(\pi\) is the target policy and \(\beta\) is the behavior policy. The ide
    - *Actor (policy update):*
      $$
      \theta_{t+1}
-     = \theta_t + \alpha_\theta \frac{\pi_{\theta_t}(a_t \mid s_t)}{\beta(a_t \mid s_t)} \delta_t \nabla_\theta \ln \pi_{\theta_t}(a_t \mid s_t).
+     = \theta_t + \alpha_\theta \frac{\pi_{\theta_t}(a_t \mid s_t)}{\pi_b(a_t \mid s_t)} \delta_t \nabla_\theta \ln \pi_{\theta_t}(a_t \mid s_t).
      $$
    - *Critic (policy evaluation):*
      $$
      w_{t+1}
-     = w_t + \alpha_w \frac{\pi_{\theta_t}(a_t \mid s_t)}{\beta(a_t \mid s_t)} \delta_t \nabla_w v_{w_t}(s_t).
+     = w_t + \alpha_w \frac{\pi_{\theta_t}(a_t \mid s_t)}{\pi_b(a_t \mid s_t)} \delta_t \nabla_w v_{w_t}(s_t).
      $$
 {{< /eg >}}

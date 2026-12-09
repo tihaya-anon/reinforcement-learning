@@ -16,7 +16,7 @@ description: Critic-free policy optimization for language models using group-rel
 Let \(x \sim \mathcal{D}\) be a prompt. Instead of generating a single response, sample a group of \(G \ge 2\) responses independently from the old policy:
 
 $$
-y^{(1)}, \dots, y^{(G)} \overset{\text{i.i.d.}}{\sim} \pi_{\theta_{\text{old}}}(\cdot \mid x).
+y^{(1)}, \dots, y^{(G)} \overset{\text{i.i.d.}}{\sim} \pi_{\text{old}}(\cdot \mid x).
 $$
 
 Let \(T_i\) be the length of response \(y^{(i)}\). As in the previous chapter, the state at token \(t\) is \(s_{i,t} = (x,y^{(i)}_{<t})\), and the action is \(y^{(i)}_t\).
@@ -36,40 +36,40 @@ Recall that PPO estimates token-level advantages using a learned value function 
 For a sequence-level reward, the expected reward given the prompt is
 
 $$
-V^{\pi_{\text{old}}}(x)
-= \mathbb{E}_{y \sim \pi_{\theta_{\text{old}}}(\cdot \mid x)}[R_\psi(x,y)].
+v_{\pi_{\text{old}}}(x)
+= \mathbb{E}_{y \sim \pi_{\text{old}}(\cdot \mid x)}[R_\psi(x,y)].
 $$
 
 We can estimate this quantity directly from the sampled group:
 
 $$
-\bar R = \frac{1}{G}\sum_{i=1}^{G} R_i.
+\bar{R} = \frac{1}{G}\sum_{i=1}^{G} R_i.
 $$
 
 GRPO also computes the group standard deviation
 
 $$
-\sigma_R = \sqrt{\frac{1}{G}\sum_{i=1}^{G}(R_i-\bar R)^2}.
+\sigma_R = \sqrt{\frac{1}{G}\sum_{i=1}^{G}(R_i-\bar{R})^2}.
 $$
 
 Under outcome supervision, the **group-relative advantage** is
 
 $$
-\hat A_{i,t} = \hat A_i
-= \frac{R_i-\bar R}{\sigma_R+\eta},
+\hat{A}_{i,t} = \hat{A}_i
+= \frac{R_i-\bar{R}}{\sigma_R+\eta},
 \qquad t=1,\dots,T_i,
 $$
 {#eq-14-1 num="14-1"}
 
 where \(\eta>0\) is a small constant for numerical stability. The same advantage is assigned to every token of a response.
 
-Unlike a critic, the group mean estimates the value of the initial prompt, not the value of each intermediate prefix. Thus GRPO does not explicitly estimate \(V^\pi(s_{i,t})\).
+Unlike a critic, the group mean estimates the value of the initial prompt, not the value of each intermediate prefix. Thus GRPO does not explicitly estimate \(v_\pi(s_{i,t})\).
 
 {{< eg num="14-1" caption="Group-relative advantages." >}}
-Suppose four responses to the same prompt receive rewards \((1,0,1,0)\). Then \(\bar R=1/2\) and \(\sigma_R=1/2\). Ignoring \(\eta\), the advantages are
+Suppose four responses to the same prompt receive rewards \((1,0,1,0)\). Then \(\bar{R}=1/2\) and \(\sigma_R=1/2\). Ignoring \(\eta\), the advantages are
 
 $$
-(\hat A_1,\hat A_2,\hat A_3,\hat A_4)=(1,-1,1,-1).
+(\hat{A}_1,\hat{A}_2,\hat{A}_3,\hat{A}_4)=(1,-1,1,-1).
 $$
 
 The policy update reinforces the tokens of the two successful responses and discourages the tokens of the two unsuccessful responses.
@@ -82,7 +82,7 @@ Define the token-level importance ratio
 $$
 \rho_{i,t}(\theta)
 = \frac{\pi_\theta(y^{(i)}_t \mid s_{i,t})}
-{\pi_{\theta_{\text{old}}}(y^{(i)}_t \mid s_{i,t})}.
+{\pi_{\text{old}}(y^{(i)}_t \mid s_{i,t})}.
 $$
 
 As in PPO, define the clipped surrogate
@@ -90,8 +90,8 @@ As in PPO, define the clipped surrogate
 $$
 \ell_{i,t}(\theta)
 = \min\left(
-\rho_{i,t}(\theta)\hat A_i,
-\operatorname{clip}(\rho_{i,t}(\theta),1-\epsilon,1+\epsilon)\hat A_i
+\rho_{i,t}(\theta)\hat{A}_i,
+\operatorname{clip}(\rho_{i,t}(\theta),1-\epsilon,1+\epsilon)\hat{A}_i
 \right).
 $$
 
@@ -114,7 +114,7 @@ The **GRPO objective** is
 
 $$
 L^{\text{GRPO}}(\theta)
-= \mathbb{E}_{x,\{y^{(i)}\}\sim\pi_{\theta_{\text{old}}}}
+= \mathbb{E}_{x,\{y^{(i)}\}\sim\pi_{\text{old}}}
 \left[
 \frac{1}{G}\sum_{i=1}^{G}\frac{1}{T_i}\sum_{t=1}^{T_i}
 \left(\ell_{i,t}(\theta)-\beta d_{i,t}(\theta)\right)
@@ -122,7 +122,7 @@ L^{\text{GRPO}}(\theta)
 $$
 {#eq-14-3 num="14-3"}
 
-The expectation is over prompts drawn from \(\mathcal D\) and groups of responses drawn from the old policy. The factor \(1/T_i\) gives each response equal weight in the token-loss average.
+The expectation is over prompts drawn from \(\mathcal{D}\) and groups of responses drawn from the old policy. The factor \(1/T_i\) gives each response equal weight in the token-loss average.
 
 ## The KL Estimator
 
@@ -130,7 +130,7 @@ For a fixed state \(s\), write \(p(a)=\pi_\theta(a\mid s)\) and \(q(a)=\pi_{\tex
 
 $$
 \begin{aligned}
-\mathbb E_{a\sim p}\left[\frac{q(a)}{p(a)}-\ln\frac{q(a)}{p(a)}-1\right]
+\mathbb{E}_{a\sim p}\left[\frac{q(a)}{p(a)}-\ln\frac{q(a)}{p(a)}-1\right]
 &= \sum_a q(a)-\sum_a p(a)
 +\sum_a p(a)\ln\frac{p(a)}{q(a)}\\
 &= D_{\mathrm{KL}}(p\,\|\,q).
@@ -149,7 +149,7 @@ This differs from the sampled log-ratio used as a reward in the previous chapter
 {{< eg num="14-2" caption="GRPO with outcome supervision." >}}
 1. *Initialization:* policy \(\pi_\theta\); frozen reference policy \(\pi_{\text{ref}}\); reward function \(R_\psi\); group size \(G\); KL coefficient \(\beta\); clip range \(\epsilon\); learning rate \(\alpha_\theta>0\); number of epochs \(K\).
 2. *For each iteration:*
-   - *Rollout:* sample prompts \(x\sim\mathcal D\). For each prompt, generate \(G\) responses using \(\pi_{\theta_{\text{old}}}\) and store the tokens and their old log-probabilities.
+   - *Rollout:* sample prompts \(x\sim\mathcal{D}\). For each prompt, generate \(G\) responses using \(\pi_{\text{old}}\) and store the tokens and their old log-probabilities.
    - *Rewards:* evaluate each complete response to obtain \(R_1,\dots,R_G\).
    - *Advantages:* compute the group-relative advantages using {{< xref eq="14-1" />}} and hold them fixed during optimization.
    - *Optimization:* for \(K\) epochs, iterate over minibatches of the collected data, compute the token-level importance ratios and KL estimators, and update \(\theta\) in the direction of the gradient of {{< xref eq="14-3" />}}.

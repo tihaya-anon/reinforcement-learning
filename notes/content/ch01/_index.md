@@ -33,7 +33,7 @@ An environment is described by its transition dynamics, namely the probability o
 
 $$
 p(s', r \mid s, a)
-= \mathbb{P}(S_{t+1} = s', R_{t+1} = r \mid S_t = s, A_t = a).
+= \Pr(S_{t+1} = s', R_{t+1} = r \mid S_t = s, A_t = a).
 $$
 
 These notes assume the *Markov property*: the next state and reward depend on the past only through the current state and action. The tuple \((\mathcal{S}, \mathcal{A}, p)\) then defines a *Markov decision process* (MDP).
@@ -49,7 +49,7 @@ $$
 A stochastic policy assigns a probability to each action:
 
 $$
-\pi(a \mid s) = \mathbb{P}(A_t = a \mid S_t = s), \quad
+\pi(a \mid s) = \Pr(A_t = a \mid S_t = s), \quad
 \sum_{a \in \mathcal{A}(s)} \pi(a \mid s) = 1.
 $$
 
