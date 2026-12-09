@@ -77,7 +77,7 @@ params:
   offline_search_index: content
   offline_search_summary_length: 120
   page_width: normal
-  reading_width: normal
+  reading_width: slim
   print:
     toc: true
   ui:
@@ -90,6 +90,7 @@ params:
     sidebar_root_menu: false
     quick_links: [read, toc, glossary]
     pager_types: [book]
+    footer_style: slim
     book_draft_banner: false
     image_zoom: true
     command_palette:
