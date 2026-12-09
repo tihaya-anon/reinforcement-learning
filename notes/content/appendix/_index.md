@@ -2,7 +2,7 @@
 title: Appendix
 linkTitle: Appendix
 book_number: A
-weight: 1600
+weight: 1800
 description: Proofs of the contraction mapping theorem, the contraction property of the BOE, the Poisson equation solution, and GAE properties.
 ---
 

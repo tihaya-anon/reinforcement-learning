@@ -8,9 +8,6 @@ description: Sequence-level REINFORCE for language models with an unbiased leave
 
 **REINFORCE Leave-One-Out** (RLOO) is a critic-free policy-gradient method for language-model alignment, introduced in [Back to Basics](https://arxiv.org/abs/2402.14740). Like GRPO, it samples several responses to one prompt. The difference is the baseline: RLOO leaves the current response out of it.
 
-> [!NOTE] Prerequisites
-> This note assumes familiarity with REINFORCE, PPO for large language models, and GRPO.
-
 ## Sequence-Level Policy Gradient
 
 Let \(x\sim\mathcal{D}\) be a prompt and \(y=(y_1,\dots,y_T)\sim\pi_\theta(\cdot\mid x)\) a response.

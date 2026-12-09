@@ -8,9 +8,6 @@ description: Critic-free policy optimization for language models using group-rel
 
 **Group Relative Policy Optimization** (GRPO) was introduced in [DeepSeekMath](https://arxiv.org/abs/2402.03300). It keeps PPO's clipped objective and drops the learned value function. Instead, it uses the average reward of a group of responses to the same prompt as the baseline.
 
-> [!NOTE] Prerequisites
-> This note assumes familiarity with PPO for large language models, the policy-gradient theorem, and KL regularization.
-
 ## Group Sampling
 
 Let \(x \sim \mathcal{D}\) be a prompt. Instead of generating a single response, sample a group of \(G \ge 2\) responses independently from the old policy:

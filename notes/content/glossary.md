@@ -1,7 +1,7 @@
 ---
 title: Glossary
 description: Key terms used throughout the book.
-weight: 1700
+weight: 1900
 book_kind: glossary
 breadcrumbs: false
 ---

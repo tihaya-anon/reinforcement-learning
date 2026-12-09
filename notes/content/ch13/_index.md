@@ -8,8 +8,8 @@ description: Applying PPO to RLHF with token-level rewards, KL regularization, a
 
 PPO, introduced in the previous chapter, is the standard optimizer in **reinforcement learning from human feedback** (RLHF). The main idea is to view autoregressive text generation as an MDP, score complete responses with a **reward model**, and update the language model with PPO while keeping it close to a **reference policy**.
 
-> [!NOTE] Prerequisites
-> This note assumes familiarity with autoregressive language models and token-level likelihoods.
+> [!NOTE] Prerequisite
+> This chapter assumes familiarity with autoregressive language models and token-level likelihoods.
 
 ## LLM as an MDP
 
