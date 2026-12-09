@@ -177,7 +177,7 @@ In VI, the update
 $$
 v_{k+1} = r_{\pi_{k+1}} + \gamma P_{\pi_{k+1}} v_k
 $$
-was previously called a *value update*. Comparing it with {{< xref tbl="4-1" />}}, however, reveals that it is actually a policy evaluation of \(\pi_{k+1}\): it solves the Bellman equation by iteration, but performs only *one* iteration. We therefore also call this step *policy evaluation*. It follows that VI and TPI are simply *weak* (truncated) versions of PI: all three alternate between the same two operations.
+was previously called a *value update*. Compare it with {{< xref tbl="4-1" />}}: it is a policy evaluation of \(\pi_{k+1}\) that runs for only *one* iteration. So we also call this step *policy evaluation*. VI and TPI are truncated versions of PI; all three alternate between the same two operations.
 $$
 v_k \xrightarrow{\text{PIM}} \pi_{k+1} \xrightarrow{\text{PE}} v_{k+1} \xrightarrow{\text{PIM}} \dots
 $$
@@ -205,5 +205,5 @@ $$
 5. *Termination.* Stop when the iteration budget is exhausted (VI, TPI), or when the state value or the policy has converged (PI).
 {{< /eg >}}
 
-> [!NOTE] A remark on greedy policies
-> Every policy in this note is greedy: at each state it takes the action with the largest action value. This is a convenient assumption, not a universal rule—later we will encounter policies that deliberately randomize their actions. Before then, it is worth pausing to ask why a policy *must* always choose the best \(q\). The action value is only an estimate, and it is recomputed at every iteration; is the action that currently looks best really the one we should commit to?
+> [!NOTE] Greedy policies for now
+> The policies in this note are greedy: each state takes the action with the largest action value. Later we will use policies that randomize their actions. For now, keep in mind that the action value is only an estimate and is recomputed at every iteration, so the greedy action can change.

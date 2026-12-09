@@ -166,7 +166,7 @@ q_\pi(s,a) &= r(s,a) + \gamma \sum_{s' \in \mathcal{S}} p(s' \mid s,a) v_\pi(s')
 $$
 {#eq-9-17 num="9-17"}
 
-Note that \(r(s,a)\) is given by the environment, not by the policy \(\pi\); therefore \(\nabla_\theta r(s,a) = 0\), and hence
+\(r(s,a)\) comes from the environment, not from the policy \(\pi\), so \(\nabla_\theta r(s,a) = 0\). Hence
 
 $$
 \nabla_\theta q_\pi(s,a) = \gamma \sum_{s' \in \mathcal{S}} p(s' \mid s,a) \nabla_\theta v_\pi(s').
@@ -438,7 +438,7 @@ $$
 (I - P_\pi) v_\pi^* + \mathbf{1} d_\pi^T v_\pi^* = r_\pi \Longleftrightarrow (I - P_\pi) v_\pi^* = r_\pi - \mathbf{1} \bar{r}_\pi = (I - \mathbf{1} d_\pi^T) r_\pi,
 $$
 
-so \(v_\pi^*\) is indeed a particular solution of the Poisson equation.
+so \(v_\pi^*\) is a particular solution of the Poisson equation.
 
 The general solution is obtained by adding the null space of \(I - P_\pi\). As shown in {{< xref page="/appendix/" anchor="app-pg-poisson" >}}Appendix A.3{{< /xref >}}, \(\ker(I - P_\pi) = \operatorname{span}\left\{\mathbf{1}\right\}\), so
 

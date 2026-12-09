@@ -112,4 +112,4 @@ The target network is then used to form the targets in later updates.
    The uniform distribution refers to sampling from the replay buffer, not to the environment's state–action distribution. We draw stored transitions uniformly so that each one has equal weight and recent transitions do not dominate. We do not assume that the environment itself visits states uniformly.
 
 4. *Why does tabular Q-learning not use a replay buffer?*
-   It can, but it is not required. Its update is local to \((s, a)\), so it can learn directly from online samples. A replay buffer would still help sample efficiency by allowing old transitions to be reused.
+   Q-learning can use a replay buffer, but it also works online. Its update is local to \((s, a)\), so it can learn directly from online samples. A replay buffer still helps sample efficiency by letting old transitions be reused.

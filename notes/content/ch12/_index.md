@@ -12,7 +12,7 @@ $$
 \theta_{t+1} = \theta_t + \alpha \nabla_\theta J(\theta_t),
 $$
 
-where the step size \(\alpha\) controls the change in the parameters. However, a small parameter change does not necessarily imply a small change in the policy distribution:
+where the step size \(\alpha\) controls the change in the parameters. But a small parameter step can still make a big change in the policy distribution:
 
 $$
 \lVert \theta_{t+1} - \theta_t \rVert \text{ small}
@@ -151,7 +151,7 @@ $$
 $$
 {#eq-12-9 num="12-9"}
 
-TRPO solves this constrained problem using a second-order approximation of the constraint. Although effective, this makes each update more complicated than ordinary gradient ascent.
+TRPO solves this constrained problem using a second-order approximation of the constraint. This works, but each update is more complicated than ordinary gradient ascent.
 
 ## PPO
 

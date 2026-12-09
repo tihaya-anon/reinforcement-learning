@@ -175,7 +175,7 @@ The weights satisfy
 $$
 \sum_{n=1}^\infty (1 - \lambda) \lambda^{n-1} = 1,
 $$
-so the weighted-average identity indeed expresses GAE as an exponentially weighted average of the \(n\)-step advantages.
+so the weighted-average identity expresses GAE as an exponentially weighted average of the \(n\)-step advantages.
 
 Applying the same identity to the \(n\)-step returns gives
 $$

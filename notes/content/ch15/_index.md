@@ -6,7 +6,7 @@ weight: 1500
 description: Sequence-level REINFORCE for language models with an unbiased leave-one-out baseline and its relationship to GRPO.
 ---
 
-**REINFORCE Leave-One-Out** (RLOO) is a critic-free policy-gradient method studied for language-model alignment in [Back to Basics](https://arxiv.org/abs/2402.14740). Like GRPO, it samples multiple responses to the same prompt. Unlike GRPO, it constructs a separate baseline for each response by excluding that response from the baseline estimate.
+**REINFORCE Leave-One-Out** (RLOO) is a critic-free policy-gradient method for language-model alignment, introduced in [Back to Basics](https://arxiv.org/abs/2402.14740). Like GRPO, it samples several responses to one prompt. The difference is the baseline: RLOO leaves the current response out of it.
 
 > [!NOTE] Prerequisites
 > This note assumes familiarity with REINFORCE, PPO for large language models, and GRPO.
@@ -36,7 +36,7 @@ $$
 J(\theta)=\mathbb{E}_{x\sim\mathcal{D},y\sim\pi_\theta}[\tilde{R}_\theta(x,y)].
 $$
 
-The explicit gradient of the reward's dependence on \(\theta\) has zero expectation, as shown in the PPO chapter. Consequently,
+The extra \(\theta\)-dependence in the reward has zero expected gradient, as shown in the PPO chapter. So the gradient is
 
 $$
 \nabla_\theta J(\theta)
@@ -110,7 +110,7 @@ $$
 $$
 {{< /eg >}}
 
-## Why the RLOO Gradient Is Unbiased
+## Why the Baseline Works
 
 For a fixed prompt, define \(z_i=\nabla_\theta\ln\pi_\theta(y^{(i)}\mid x)\).
 
@@ -141,7 +141,7 @@ $$
 \mathbb{E}[\hat{g}_{\text{RLOO}}]=\nabla_\theta J(\theta).
 $$
 
-This result assumes on-policy independent sampling and no additional sampled reward or response-length normalization. Although the gradient contributions within a group are dependent, their average is unbiased.
+This holds for on-policy sampling, with no extra reward or length normalization. The responses in a group are dependent, but their average is still unbiased.
 
 ## Relationship to GRPO
 
@@ -162,7 +162,7 @@ $$
 $$
 {#eq-15-4 num="15-4"}
 
-Thus the leave-one-out baseline is closely related to the group mean used in GRPO.
+So the leave-one-out baseline is the GRPO group mean, with the current response removed.
 
 To see why the factor matters, consider the estimator that uses the group mean, including the reward of the response being evaluated:
 
@@ -185,9 +185,9 @@ $$
 =\frac{G-1}{G}\nabla_\theta J(\theta).
 $$
 
-The baseline contains the current response's own reward, so it is not independent of that response. RLOO corrects the resulting multiplicative bias through {{< xref eq="15-4" />}}.
+The group-mean baseline uses the current response's own reward, so it is not independent of that response. RLOO removes that term, which is where the \(G/(G-1)\) factor comes from.
 
-This does not mean that original GRPO and RLOO differ only by a constant. GRPO additionally divides the advantage by the sampled reward standard deviation, averages token losses within each response, uses PPO clipping, and places the KL penalty directly in its objective. The algebraic equivalence applies only to centered advantages computed from the same rewards.
+The two methods differ in more than this factor. GRPO standardizes rewards by their standard deviation, averages token losses within a response, uses PPO clipping, and puts the KL penalty in the objective. The equivalence above is only for centered advantages computed from the same rewards.
 
 ## RLOO Procedure
 
@@ -214,7 +214,7 @@ averaged over prompts, with the sampled advantages treated as constants when dif
 
 ## Reusing Rollout Data
 
-The preceding procedure is on-policy. If the same samples are reused after a policy update, they no longer follow the current policy.
+The procedure above is on-policy. If we reuse the samples after an update, they come from an older policy.
 
 One possible extension is a sequence-level importance ratio
 
@@ -238,9 +238,9 @@ $$
 \right).
 $$
 
-Here the advantages are computed under the rollout policy and held fixed. At the beginning of optimization, when \(\theta=\theta_{\text{old}}\), the gradient agrees with {{< xref eq="15-3" />}}. After the policy changes, clipping and stale regularized rewards make this a surrogate rather than an unbiased gradient of the current KL-regularized objective.
+The advantages are fixed for the update. At the first step, when \(\theta=\theta_{\text{old}}\), this matches the on-policy gradient. After that, clipping and old rewards make it a practical approximation.
 
-Unlike token-level clipping in GRPO, this clips an entire response's likelihood ratio. For long responses, the product of token ratios can have high variance. This extension is not required by the original RLOO algorithm.
+This clips the whole response ratio, not each token. For long responses, the product of token ratios can be noisy. The extension is optional; the original RLOO algorithm stays on-policy.
 
 ## Comparison
 

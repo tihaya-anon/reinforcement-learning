@@ -6,7 +6,7 @@ weight: 700
 description: TD learning for state and action values, Sarsa, n-step Sarsa, Q-learning, and on-policy versus off-policy control.
 ---
 
-Temporal-difference (TD) learning solves equations iteratively, much like the Robbins–Monro (RM) algorithm. Although the updates look similar, TD learning is *not* a special case of RM; the resemblance is structural.
+Temporal-difference (TD) learning solves equations iteratively, much like the Robbins–Monro (RM) algorithm. The updates look similar, but TD learning is not a special case of RM. The two algorithms come from different constructions.
 
 ## TD Learning for State Values
 
@@ -251,7 +251,7 @@ This gives an iterative way to estimate action values. Recall that policy iterat
 4. *Termination.* Stop when the policy no longer changes, or when the action-value estimates stabilize.
 {{< /eg >}}
 
-This is *not* the online TD procedure; it still waits for the episode to finish, so it inherits MC's main drawback. In MC control, the policy is updated only after an episode has finished, because MC estimates the action value as
+This procedure still waits for the episode to finish, so it has MC's main drawback. In MC control, the policy is updated only after an episode has finished, because MC estimates the action value as
 $$
 q_\pi(s, a) = \mathbb{E}[G_t \mid S_t = s, A_t = a] \approx \frac{1}{N} \sum_{i=1}^N g^{(i)}(s, a),
 $$
@@ -398,7 +398,7 @@ The relationship between them defines the two modes:
 
 ### Comparing \(n\)-Step Sarsa and Q-learning
 
-\(n\)-step Sarsa needs the trajectory \((s_t, a_t, r_{t+1}, s_{t+1}, a_{t+1}, \dots, r_{t+n}, s_{t+n}, a_{t+n})\). Its target uses the actions actually taken by the behavior policy, so the behavior and target policies coincide: \(n\)-step Sarsa is on-policy.
+\(n\)-step Sarsa needs the trajectory \((s_t, a_t, r_{t+1}, s_{t+1}, a_{t+1}, \dots, r_{t+n}, s_{t+n}, a_{t+n})\). Its target uses the actions taken by the behavior policy, so the behavior and target policies coincide: \(n\)-step Sarsa is on-policy.
 
 Q-learning needs only \((s_t, a_t, r_{t+1}, s_{t+1})\). Its update does not use the next action \(a_{t+1}\); it takes a maximum over next actions instead. In the off-policy version, this maximum corresponds to a greedy target policy, so the behavior policy can differ from the target policy: Q-learning is off-policy.
 

@@ -22,7 +22,7 @@ $$
 \end{aligned}
 $$
 {#eq-5-1 num="5-1"}
-Thus \(\bar{x}\) is an unbiased estimator of \(\mathbb{E}[X]\), and its variance tends to zero as \(N \to \infty\). Moreover, by the law of large numbers,
+So \(\bar{x}\) is an unbiased estimator of \(\mathbb{E}[X]\), and its variance goes to zero as \(N \to \infty\). By the law of large numbers,
 $$
 \begin{aligned}
 \mathbb{E}[X] & \approx \frac{1}{N} \sum_{j=1}^N x_j, \\
@@ -93,7 +93,7 @@ The policy is updated every *episode*.
 
 Write \(\hat{q}_k (s,a) := \bar{g}(s,a)\) for this estimate. Every episode is used only for the pair at its start; the rest of its trajectory contributes to no other estimate.
 
-{{< xref eq="5-4" />}} contains no state value. This is the key difference from PI: policy evaluation can be carried out using action values alone. State values are convenient descriptions, but they are not required. A better policy is one that chooses actions with larger action values.
+{{< xref eq="5-4" />}} contains no state value. This is the key difference from PI: policy evaluation can use action values alone. State values are convenient, but not needed. A better policy is one that chooses actions with larger action values.
 
 ## MC Exploring Starts
 
@@ -111,7 +111,7 @@ s_1 & \xrightarrow{a_2} & s_2 & \xrightarrow{a_4} & s_1 & \xrightarrow{a_2} & s_
 & & & & & & & & s_5 & \xrightarrow{a_1} & \dots & \quad \Rightarrow q_k (s_5, a_1)
 \end{aligned}
 $$
-Each suffix contributes a sample for the pair at its start; repeated pairs simply provide additional samples.
+Each suffix contributes a sample for the pair at its start; repeated pairs provide additional samples.
 
 Using only the first occurrence of each pair in an episode gives the *first-visit method*. Using every occurrence gives the *every-visit method*, which extracts more samples from the same trajectory.
 
@@ -149,7 +149,7 @@ The policy is updated at every *step*. The procedure above is the every-visit ve
 The name *exploring starts* refers to the assumption that every state–action pair can be used as a starting point, so that all pairs are visited often enough.
 
 > [!NOTE] Policy Update Frequency
-> MC Basic updates the policy once per *episode*, whereas MC Exploring Starts updates it at every *step*. The latter still has to wait for an episode to finish; it merely makes better use of the state–action pairs (experiences) collected within that episode.
+> MC Basic updates the policy once per *episode*, whereas MC Exploring Starts updates it at every *step*. The latter still has to wait for an episode to finish, but it uses the state–action pairs (experiences) from that episode more fully.
 
 ## MC \(\epsilon\)-Greedy
 

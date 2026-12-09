@@ -6,7 +6,7 @@ weight: 1400
 description: Critic-free policy optimization for language models using group-relative advantages, PPO clipping, and reference-policy KL regularization.
 ---
 
-**Group Relative Policy Optimization** (GRPO) was introduced in [DeepSeekMath](https://arxiv.org/abs/2402.03300). It retains the clipped policy objective of PPO, but replaces the learned value function with a baseline estimated from multiple responses to the same prompt.
+**Group Relative Policy Optimization** (GRPO) was introduced in [DeepSeekMath](https://arxiv.org/abs/2402.03300). It keeps PPO's clipped objective and drops the learned value function. Instead, it uses the average reward of a group of responses to the same prompt as the baseline.
 
 > [!NOTE] Prerequisites
 > This note assumes familiarity with PPO for large language models, the policy-gradient theorem, and KL regularization.
@@ -27,13 +27,13 @@ $$
 R_i = R_\psi(x,y^{(i)}).
 $$
 
-The reward need not come from a learned reward model. For tasks with verifiable answers, it may be computed directly from a rule, such as whether a mathematical answer is correct or whether a program passes its tests. This setting is known as **reinforcement learning with verifiable rewards** (RLVR).
+The reward can come from a reward model, or from a rule. For tasks with verifiable answers, the rule may simply check whether a mathematical answer is correct or whether a program passes its tests. This setting is called **reinforcement learning with verifiable rewards** (RLVR).
 
 ## Group-Relative Advantage
 
-Recall that PPO estimates token-level advantages using a learned value function and GAE. Training the value function requires additional memory and computation.
+PPO estimates token-level advantages with a learned value function and GAE. That critic costs extra memory and computation. GRPO skips it.
 
-For a sequence-level reward, the expected reward given the prompt is
+For a sequence-level reward, the expected reward for a prompt is
 
 $$
 v_{\pi_{\text{old}}}(x)
@@ -63,7 +63,7 @@ $$
 
 where \(\eta>0\) is a small constant for numerical stability. The same advantage is assigned to every token of a response.
 
-Unlike a critic, the group mean estimates the value of the initial prompt, not the value of each intermediate prefix. Thus GRPO does not explicitly estimate \(v_\pi(s_{i,t})\).
+The group mean estimates the value of the prompt. It says nothing about intermediate prefixes, so GRPO does not estimate \(v_\pi(s_{i,t})\).
 
 {{< eg num="14-1" caption="Group-relative advantages." >}}
 Suppose four responses to the same prompt receive rewards \((1,0,1,0)\). Then \(\bar{R}=1/2\) and \(\sigma_R=1/2\). Ignoring \(\eta\), the advantages are
@@ -122,7 +122,7 @@ L^{\text{GRPO}}(\theta)
 $$
 {#eq-14-3 num="14-3"}
 
-The expectation is over prompts drawn from \(\mathcal{D}\) and groups of responses drawn from the old policy. The factor \(1/T_i\) gives each response equal weight in the token-loss average.
+The expectation is over prompts and groups of responses from the old policy. The factor \(1/T_i\) gives each response the same weight in the token average.
 
 ## The KL Estimator
 
@@ -137,12 +137,10 @@ $$
 \end{aligned}
 $$
 
-Moreover, since \(\ln u\le u-1\) for \(u>0\), the estimator is nonnegative for every sampled token.
-
-This differs from the sampled log-ratio used as a reward in the previous chapter, which can be negative for individual tokens.
+Also, \(\ln u\le u-1\) for \(u>0\), so the estimator is nonnegative for every sampled token. The token-level KL reward from the previous chapter could be negative.
 
 > [!NOTE] Sampling distribution
-> The estimator is unbiased for the conditional KL when actions are sampled from the current policy. In {{< xref eq="14-3" />}}, tokens are sampled from the old policy, so this identity does not generally hold after the policy has changed. An unbiased estimate of a KL value also does not automatically imply an unbiased estimate of its gradient when differentiating at fixed sampled actions.
+> The identity above assumes actions come from \(\pi_\theta\). In training, the tokens come from \(\pi_{\text{old}}\), so after the policy moves this is an estimate, not an exact KL value.
 
 ## GRPO Procedure
 
@@ -156,11 +154,11 @@ This differs from the sampled log-ratio used as a reward in the previous chapter
    - *Synchronize:* set \(\theta_{\text{old}}\leftarrow\theta\).
 {{< /eg >}}
 
-## Limitations of Group-Relative Advantages
+## When the Group Gives No Signal
 
-### Identical Rewards
+### All rewards are equal
 
-If all responses in a group receive the same reward, then every advantage is zero. That group contributes no reward-driven gradient, although the KL penalty may still contribute.
+If every response in a group gets the same reward, all advantages are zero. The group adds no reward signal; only the KL term is left.
 
 For binary rewards, suppose the probability of a correct response to a fixed prompt is \(p\). With independent samples, the probability of obtaining a group containing both correct and incorrect responses is
 
@@ -170,16 +168,16 @@ $$
 
 Increasing the group size makes mixed-reward groups more likely, at the cost of additional generation. Prompts that are extremely easy or extremely difficult for the current policy may still provide little learning signal.
 
-### Reward and Length Normalization
+### Reward and length normalization
 
-Dividing by the group standard deviation changes the relative weighting of groups. The same reward difference can produce different advantages for different prompts.
+Dividing by the group standard deviation changes how groups are weighted. The same reward gap can give different advantages for different prompts.
 
-The factor \(1/T_i\) in {{< xref eq="14-3" />}} also changes the policy gradient: for a given advantage, tokens in shorter responses receive greater weight than tokens in longer responses. In contrast, the sequence-level REINFORCE gradient involves the sum of token log-probability gradients, without dividing by the sampled response length.
+The \(1/T_i\) factor in {{< xref eq="14-3" />}} also changes the gradient: with a fixed advantage, tokens in shorter responses get more weight. Sequence-level REINFORCE instead sums the token log-probability gradients and does not divide by response length.
 
-These observations motivate variants that remove reward standardization and replace response-length normalization with a fixed constant, such as [Dr. GRPO](https://arxiv.org/abs/2503.20783).
+These issues led to variants such as [Dr. GRPO](https://arxiv.org/abs/2503.20783), which removes reward standardization and replaces response-length normalization with a fixed constant.
 
 > [!NOTE] Practical notes
-> - GRPO requires no learned value function or GAE.
-> - The old policy in the importance ratio and the reference policy in the KL penalty have different roles, just as in PPO for RLHF.
-> - The original paper also considers process supervision, in which intermediate reasoning steps receive rewards. The formulation above assumes only outcome supervision.
-> - Some implementations omit the reference KL penalty, particularly in RLVR. This is a modification of the original objective.
+> - GRPO needs no value function and no GAE.
+> - The old policy in the ratio and the reference policy in the KL term do different jobs, just as in PPO for RLHF.
+> - The original paper also covers process supervision, where intermediate reasoning steps get rewards. The version above uses outcome supervision only.
+> - Some RLVR implementations drop the reference KL term. That is a change to the original objective.

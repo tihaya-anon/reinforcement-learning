@@ -29,7 +29,7 @@ $$
 $$
 {#eq-11-1 num="11-1"}
 
-The one-step TD advantage is simply
+The one-step TD advantage is
 
 $$
 \hat{A}_t^{(1)} = \delta_t.
@@ -159,7 +159,7 @@ $$
 \mathbb{E}[\delta_t \mid S_t = s, A_t = a] = q_\pi(s, a) - v_\pi(s) = A_\pi (s, a).
 $$
 
-Moreover, for \(k \ge 1\) the future TD errors have conditional mean zero:
+For \(k \ge 1\), the future TD errors have conditional mean zero:
 
 $$
 \mathbb{E}[\delta_{t+k} \mid S_t = s, A_t = a] = 0.
